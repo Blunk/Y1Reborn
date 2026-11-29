@@ -22,6 +22,11 @@
   `smooth_scrolling` (Customize › Browsing › Smooth Scrolling, default on) turns every list and highlight glide off,
   Reborn's own too. Previews: `16b-volume-wheel-home`; examples Ember (turn), Poster (`screen_now_playing`), Console
   (sprite, tile, reveal, volume by input, icon, no_cover). Host only: nothing tried on a player.
+- **Shipped skins** use them where they fit (`tools/assets/build_skins.py`, Classic by hand): iPod family volume in the
+  progress bar's place on Now Playing (`ipod_volume`), Winamp no volume line on Now Playing, Cassette reels /
+  Terminal cursor / Pixel Quest arrow / Bunny Bow sparkles / Gilded Grove fireflies as sprite sheets while playing,
+  Terminal `tile` and Neon `reveal` bars, pixel `icons` in Pixel Quest and Bunny Bow. A focused highlight inside a
+  leading part or group glides too (`draw::split`), so every shipped skin's highlight glides (Zune has none).
 
 ## The player's name (#217)
 

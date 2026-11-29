@@ -68,6 +68,7 @@
   "battery_fill": "images/battery_fill.png",
   "battery_low": "images/battery_low.png",
   "fill": "images/fill.png",
+  "firefly": "images/firefly.png",
   "flourish": "images/flourish.png",
   "flourish_small": "images/flourish_small.png",
   "frame": "images/frame.png",
@@ -1604,6 +1605,39 @@
    {
     "type": "part",
     "name": "titlebar"
+   },
+   {
+    "type": "image",
+    "x": 448,
+    "y": 56,
+    "w": 20,
+    "h": 20,
+    "image": "firefly",
+    "frames": 6,
+    "fps": 4,
+    "if": "playing"
+   },
+   {
+    "type": "image",
+    "x": 206,
+    "y": 230,
+    "w": 20,
+    "h": 20,
+    "image": "firefly",
+    "frames": 6,
+    "fps": 4,
+    "if": "playing"
+   },
+   {
+    "type": "image",
+    "x": 440,
+    "y": 238,
+    "w": 20,
+    "h": 20,
+    "image": "firefly",
+    "frames": 6,
+    "fps": 4,
+    "if": "playing"
    },
    {
     "type": "text",

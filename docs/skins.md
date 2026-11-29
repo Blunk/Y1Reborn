@@ -309,6 +309,29 @@ whole screen (Cover Flow, the equalizer, the keyboard), `status` for Reborn's cl
 (Poster). `"recolor": false` keeps Reborn's own colours (Console's equalizer). Draw your own title bar over a
 `screen` part, with an opaque background so Reborn's title doesn't show through.
 
+**Lists that glide.** Rows slide from one to the next by themselves. Your highlight slides with the focus if
+it comes first in `focused` (or first in the part `focused` names): the leading `rect`, `gradient` and `image`
+elements are the highlight, everything after them is drawn at the new row at once. Every shipped skin is built
+that way.
+
+**Things that move.** A sprite sheet (`"frames"`, `"fps"`) loops while it shows; give it `"if": "playing"` so
+it rests with the music. Cassette turns its reels, Terminal blinks its cursor, Pixel Quest bobs the arrow under
+its text box, Bunny Bow's sparkles twinkle and Gilded Grove's fireflies glow. For a still tilt, `"angle"` turns
+any element (Ember's badge).
+
+**Bars with character.** `"fill_mode": "tile"` repeats a small picture (Terminal's blocks, Console's stripes);
+`"reveal"` shows one long picture as far as the value (Neon Night's cyan-to-pink, Console's ramp), where the
+stretched fill would squeeze it into the filled part.
+
+**The volume where it belongs.** The `volume` layout knows the screen under it (`screen_now_playing` and the other
+`screen_` names) and whether the wheel or the buttons changed the volume (`volume_wheel`, `volume_buttons`).
+Classic, Nano Glass and the Minis show it in the progress bar's place on Now Playing, as an iPod does; Winamp leaves
+it out on Now Playing, which shows the volume already; Console turns it upright for the buttons.
+
+**Your own icons.** `"icons"` swaps Reborn's icons for your pictures in `icon` and `indicators` elements: Pixel
+Quest and Bunny Bow draw Bluetooth, Wi-Fi, the computer and charging in pixels. A picture named `no_cover` stands in
+for a missing cover (Console).
+
 **Fonts.** One font file can be listed several times at different sizes (Ember, Poster). For a very large size,
 `"charset": "ascii"` keeps only plain letters and saves room in the texture (Console's big pixel font).
 
@@ -340,7 +363,8 @@ practice for every skin, because without them a listener misses something Reborn
 - [ ] **Cover shape:** `"cover_shape": "rounded"` or `"square"`, matching your Now Playing cover.
 
 Also worth checking: an empty list (`"if": "empty"` with `{empty_title}` and `{empty_body}`), the volume overlay
-(`volume`), menus that slide up (`sheet`) and questions (`dialog`). A skin that leaves them out gets Reborn's, in
+(`volume`), menus that slide up (`sheet`) and questions (`dialog`), and that your highlight comes first in
+`focused` so it glides ([lists that glide](#recipes-for-a-completely-different-look)). A skin that leaves them out gets Reborn's, in
 its colours, which is fine.
 
 ## Testing your skin
@@ -591,6 +615,16 @@ Walkman, Terminal, Winamp, Paper, Big Type, Cassette, Neon Night, Zune, Bunny Bo
 Silver, Pink, Blue, Green and Gold, and Luna XP (contributed by eNKay). Each is a complete example to read and copy. Classic's pictures are
 made by `tools/assets/build_classic_skin.py` and most others by `tools/assets/build_skins.py`; Luna XP is written by
 hand.
+
+Where to see the newer parts of the engine:
+
+| Feature | In |
+| --- | --- |
+| Sprite sheets (`frames`, `fps`) | Cassette (turning reels), Terminal (cursor), Pixel Quest (text-box arrow), Bunny Bow (sparkles), Gilded Grove (fireflies) |
+| `fill_mode` | Terminal (`tile`), Neon Night (`reveal`) |
+| `screen_` conditions in `volume` | Classic, Nano Glass, the Minis, Winamp |
+| `icons` | Pixel Quest, Bunny Bow |
+| `angle`, `volume_wheel`, `no_cover` | the example skins Ember and Console |
 
 For developers with SSH access to a player: `rebornctl theme` lists the installed skins with their problems, and
 `rebornctl theme Ember` (or `theme reborn`) switches.

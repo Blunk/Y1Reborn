@@ -80,6 +80,11 @@
   "moon": "images/moon.png",
   "mountains": "images/mountains.png",
   "plate": "images/plate.png",
+  "prompt": "images/prompt.png",
+  "px_bluetooth": "images/px_bluetooth.png",
+  "px_bolt": "images/px_bolt.png",
+  "px_usb": "images/px_usb.png",
+  "px_wifi": "images/px_wifi.png",
   "stars": "images/stars.png",
   "track": "images/track.png",
   "window": "images/window.png",
@@ -2138,30 +2143,14 @@
     "if": "sleep"
    },
    {
-    "type": "rect",
+    "type": "image",
     "x": 444,
     "y": 332,
     "w": 10,
-    "h": 2,
-    "color": "accent",
-    "if": "playing"
-   },
-   {
-    "type": "rect",
-    "x": 446,
-    "y": 334,
-    "w": 6,
-    "h": 2,
-    "color": "accent",
-    "if": "playing"
-   },
-   {
-    "type": "rect",
-    "x": 448,
-    "y": 336,
-    "w": 2,
-    "h": 2,
-    "color": "accent",
+    "h": 8,
+    "image": "prompt",
+    "frames": 2,
+    "fps": 3,
     "if": "playing"
    }
   ],
@@ -3311,6 +3300,12 @@
     "align": "center"
    }
   ]
+ },
+ "icons": {
+  "bluetooth": "px_bluetooth",
+  "wifi": "px_wifi",
+  "usb": "px_usb",
+  "bolt": "px_bolt"
  },
  "cover_shape": "square"
 }

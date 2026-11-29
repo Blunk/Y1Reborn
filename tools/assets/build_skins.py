@@ -16,7 +16,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "skins"
@@ -371,6 +371,43 @@ def volume_layout(st):
     ]
 
 
+def ipod_volume(st, y, x=24, w=432):
+    """The volume as an iPod shows it: on Now Playing in the progress bar's place (y: its top),
+    small and large speaker either side; elsewhere the usual box (Y2Reborn #143)."""
+    np = [R(0, y - 10, 480, 48, "bg"),
+          {"type": "icon", "x": x, "y": y - 1, "size": 13, "icon": "speaker", "color": "muted"},
+          bar(st, x + 22, y, w - 50, 12, "volume"),
+          {"type": "icon", "x": x + w - 20, "y": y - 4, "size": 20, "icon": "speaker", "color": "muted"},
+          T(x, y + 16, w, 20, "{volume}", "small", "muted", "center")]
+    return ([when("!screen_now_playing", e) for e in volume_layout(st)]
+            + [when("screen_now_playing", e) for e in np])
+
+
+def sheet_frames(frames):
+    """A sprite sheet: the pictures side by side (an image element's `frames`, Y2Reborn #141)."""
+    w, h = frames[0].size
+    sheet = Image.new("RGBA", (w * len(frames), h), (0, 0, 0, 0))
+    for i, im in enumerate(frames):
+        sheet.paste(im, (i * w, 0))
+    return sheet
+
+
+# 8 x 8 pixel icons for the title bar's indicators of the pixel-art skins, doubled to 16 x 16 and
+# tinted like Reborn's icons (`icons`, Y2Reborn #164).
+PIXEL_ICONS = {
+    "bluetooth": ["...w....", "...ww...", ".w.w.w..", "..www...", "..www...", ".w.w.w..", "...ww...", "...w...."],
+    "wifi": ["........", ".wwwwww.", "w......w", "..wwww..", ".w....w.", "...ww...", "........", "...ww..."],
+    "usb": ["wwwwwwww", "w......w", "w......w", "w......w", "wwwwwwww", "...ww...", "..wwww..", "........"],
+    "bolt": ["....ww..", "...ww...", "..ww....", ".wwwwww.", "....ww..", "...ww...", "..ww....", ".w......"],
+}
+
+
+def pixel_icons(skin):
+    for name, rows in PIXEL_ICONS.items():
+        skin.images[f"px_{name}"] = doubled(sprite(rows, {"w": "#FFFFFF"}))
+    skin.icons = {name: f"px_{name}" for name in PIXEL_ICONS}
+
+
 def battery_part(x, y, outline_image="battery", fill_image="battery_fill", low_image="battery_low"):
     return [
         {"type": "bar", "if": "!battery_low", "x": x + 2, "y": y + 2, "w": 22, "h": 10, "value": "battery", "fill_image": fill_image},
@@ -393,6 +430,7 @@ class Skin:
         self.colors: dict = {}
         self.parts: dict = {}
         self.screens: dict = {}
+        self.icons: dict = {}
 
     def write(self):
         if self.dir.exists():
@@ -419,6 +457,8 @@ class Skin:
         doc = {"format": 1, "name": self.name, "author": "Reborn", "version": "1.0",
                "description": self.description, "palette": self.palette, "colors": self.colors,
                "fonts": fonts, "images": images, "parts": self.parts, "screens": self.screens}
+        if self.icons:
+            doc["icons"] = self.icons
         # Independent copies: the finishing steps change elements in place.
         doc = json.loads(json.dumps(doc))
         if self.id in CLOCKS:
@@ -805,6 +845,7 @@ def nano_glass():
           T(24, 282, 100, 20, "{elapsed}", "small"), T(356, 282, 100, 20, "{remaining}", "small", "text", "right"),
           T(24, 314, 432, 34, "{output}", "body", "muted", "center")]
     standard(s, st, np)
+    s.screens["volume"] = ipod_volume(st, 266)
     return s
 
 
@@ -900,6 +941,7 @@ def mini(colour_id, name, bar_top, bar_bottom, hl_top, hl_bottom, accent):
         bar(st, 270, 300, 180, 10, "progress") | {"if": "has_track"},
         T(250, 246, 220, 22, "Nothing playing", "title2", "muted", "center", **{"if": "!has_track"})])
     standard(s, st, np, home)
+    s.screens["volume"] = ipod_volume(st, 252)
     return s
 
 
@@ -913,7 +955,14 @@ def terminal():
                "bartitle": ("NotoSansMono-Bold", 14, None), "big": ("NotoSansMono-Bold", 18, None),
                "detail": ("NotoSansMono-Regular", 14, None), "body": ("NotoSansMono-Regular", 13, None),
                "small": ("NotoSansMono-Regular", 12, None)}
-    s.images = {"scan": Image.new("RGBA", (2, 2), (0, 0, 0, 0))}
+    green = rgba("#3DFF6E")
+    seg = Image.new("RGBA", (6, 10), (0, 0, 0, 0))
+    ImageDraw.Draw(seg).rectangle([0, 0, 3, 9], fill=green)
+    cursor = Image.new("RGBA", (8, 14), green)
+    s.images = {"scan": Image.new("RGBA", (2, 2), (0, 0, 0, 0)),
+                # The progress bar in blocks (fill_mode tile, Y2Reborn #140); the prompt's cursor
+                # blinks while music plays (a sprite sheet: on, off; Y2Reborn #141).
+                "segment": seg, "cursor": sheet_frames([cursor, Image.new("RGBA", (8, 14), (0, 0, 0, 0))])}
     px = s.images["scan"]
     px.putpixel((0, 1), (0, 0, 0, 70))
     px.putpixel((1, 1), (0, 0, 0, 70))
@@ -925,7 +974,9 @@ def terminal():
     s.parts["titlebar"] = [R(0, 29, 480, 1, "text"),
                            T(380, 0, 92, 29, "[{battery}%]", "small", "text", "right")]
     s.parts["title"] = [T(10, 0, 360, 29, "reborn:~/{screen} $", "bartitle", "bar_text")]
+    prompt = ImageFont.truetype(FONTS["NotoSansMono-Bold"], 14).getlength("reborn:~/now_playing $ ")
     np = [P("titlebar"), T(10, 0, 360, 29, "reborn:~/now_playing $", "bartitle", "bar_text"),
+          I(10 + round(prompt), 8, 8, 14, "cursor", frames=2, fps=2, **{"if": "playing"}),
           T(16, 44, 300, 22, "TITLE  : {title}", "detail"), T(16, 68, 300, 22, "ARTIST : {artist}", "detail"),
           T(16, 92, 300, 22, "ALBUM  : {album}", "detail"), T(16, 116, 300, 22, "FORMAT : {quality}", "detail", "muted"),
           T(16, 140, 300, 22, "QUEUE  : {queue_index}/{queue_length}", "detail", "muted"),
@@ -935,7 +986,7 @@ def terminal():
           R(328, 42, 138, 138, "text", stroke=1),
           T(16, 236, 448, 20, "PROGRESS", "small", "muted"),
           R(16, 258, 448, 16, "text", stroke=1),
-          {"type": "bar", "x": 19, "y": 261, "w": 442, "h": 10, "value": "progress", "fill": "text"},
+          {"type": "bar", "x": 19, "y": 261, "w": 442, "h": 10, "value": "progress", "fill_image": "segment", "fill_mode": "tile"},
           T(16, 280, 448, 22, "[{elapsed} / {duration}]", "detail"),
           T(16, 318, 448, 24, "out: {output}_", "small", "dim"),
           I(0, 0, 480, 360, "scan")]
@@ -1010,6 +1061,8 @@ def winamp():
             e = rows_list(st, 44, 11 if e["if"].startswith("!has_status") else 10, w=464, x=8, cond=e["if"])
         out.append(e)
     s.screens["list"] = out
+    # Now Playing shows the volume itself; the line shows everywhere else (Y2Reborn #143).
+    s.screens["volume"] = [when("!screen_now_playing", e) for e in s.screens["volume"]]
     prune(s)
     return s
 
@@ -1081,6 +1134,25 @@ def big_type():
     return s
 
 
+def cassette_reels(frames=6):
+    """One reel of the tape's window (cream disc, dark hub, six holes on a ring) turning through
+    the 60 degrees after which it looks the same, `frames` steps side by side."""
+    out = []
+    for i in range(frames):
+        k, n = 4, 44
+        big = Image.new("RGBA", (n * k, n * k), (0, 0, 0, 0))
+        d = ImageDraw.Draw(big)
+        c = n * k / 2
+        d.ellipse([0, 0, n * k - 1, n * k - 1], fill=rgba("#E9DFC9"))
+        d.ellipse([c - 9 * k, c - 9 * k, c + 9 * k, c + 9 * k], fill=rgba("#1E1610"))
+        for a in range(0, 360, 60):
+            r = math.radians(a + i * 60 / frames)
+            x, y = c + 7 * k * math.cos(r), c + 7 * k * math.sin(r)
+            d.ellipse([x - 2 * k, y - 2 * k, x + 2 * k, y + 2 * k], fill=rgba("#E9DFC9"))
+        out.append(big.resize((n, n), Image.Resampling.LANCZOS))
+    return sheet_frames(out)
+
+
 def cassette():
     s = Skin("cassette", "Cassette", "Warm beige and brown with a tape for Now Playing.")
     s.palette = {"bg": "#E9DFC9", "text": "#2B1D12", "muted": "#5A4431", "dim": "#6C5743", "accent": "#B8471F",
@@ -1110,7 +1182,7 @@ def cassette():
     d.rectangle([180, 182, 267, 192], fill=rgba("#5A3E28"))
     for x, y in ((24, 196), (414, 196), (24, 22), (414, 22)):
         d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=rgba("#6C5743"))
-    s.images = {"tape": tape,
+    s.images = {"tape": tape, "reels": cassette_reels(),
                 "label": rounded(vgrad(40, 30, [(0, "#C9572B"), (1, "#A23C17")]), 6),
                 "strip": vgrad(4, 32, [(0, "#4A3426"), (1, "#3B2A1E")]),
                 "battery": battery_pictures("#F3EBDA"), "battery_fill": vgrad(4, 10, [(0, "#E9DFC9"), (1, "#CDBFA3")]),
@@ -1126,6 +1198,9 @@ def cassette():
     np = [P("titlebar"), T(60, 0, 360, 32, "Side A · {queue_index}/{queue_length}", "bartitle", "bar_text", "center", tracking=1),
           I(16, 44, 448, 230, "tape"),
           {"type": "art", "x": 34, "y": 78, "size": 96},
+          # The reels turn while the tape plays (Y2Reborn #141).
+          I(144, 209, 44, 44, "reels", frames=6, fps=8, **{"if": "playing"}),
+          I(291, 209, 44, 44, "reels", frames=6, fps=8, **{"if": "playing"}),
           T(144, 70, 300, 26, "{title}", "big", "text"),
           T(144, 100, 300, 24, "{artist}", "detail", "muted"),
           T(144, 126, 300, 24, "{album}", "detail", "muted"),
@@ -1160,6 +1235,8 @@ def neon():
     s.images = {"sky": vgrad(4, 120, [(0, "#2C0F4A"), (1, "#12081F")]),
                 "highlight": hl, "glow": glow(240, "#FF3EA5", 0.9), "glow_cyan": glow(200, "#3EF0FF", 0.5),
                 "fill": rounded(hgrad(64, 10, "#3EF0FF", "#FF3EA5"), 5),
+                # Cyan to pink across the whole bar, shown as far as the value (Y2Reborn #140).
+                "fill_wide": rounded(hgrad(420, 10, "#3EF0FF", "#FF3EA5"), 5),
                 "track": rounded(Image.new("RGBA", (16, 10), rgba("#3A2357")), 5),
                 "battery": battery_pictures("#CBB2E8"), "battery_fill": hgrad(4, 10, "#3EF0FF", "#FF3EA5"),
                 "battery_low": vgrad(4, 10, [(0, "#FF6B5E"), (1, "#D93025")])}
@@ -1181,7 +1258,7 @@ def neon():
           T(232, 174, 232, 18, "{quality}", "small", "cyan", case="upper", tracking=1),
           {"type": "icon", "if": "shuffle", "x": 232, "y": 202, "size": 20, "icon": "shuffle", "color": "cyan"},
           {"type": "icon", "if": "repeat", "x": 262, "y": 202, "size": 20, "icon": "repeat_mode", "color": "cyan"},
-          bar(st, 30, 268, 420, 10, "progress"),
+          bar(st, 30, 268, 420, 10, "progress") | {"fill_image": "fill_wide", "fill_mode": "reveal"},
           T(30, 284, 100, 20, "{elapsed}", "small", "cyan"), T(350, 284, 100, 20, "{remaining}", "small", "cyan", "right"),
           T(30, 316, 420, 30, "{output}", "small", "dim", "center", case="upper", tracking=2)]
     home = [*sky, I(270, 60, 240, 240, "glow"),
@@ -1196,6 +1273,9 @@ def neon():
     standard(s, st, np, home)
     for k in ("list", "page"):
         s.screens[k] = [*sky] + s.screens[k]
+    for e in s.screens["volume"]:
+        if e.get("type") == "bar":
+            e.update(fill_image="fill_wide", fill_mode="reveal")
     return s
 
 
@@ -1430,7 +1510,8 @@ def bunny_bow():
     s.parts["title"] = [T(100, 0, 280, 32, "{screen}", "bartitle", "text", "center")]
     np = [P("titlebar"), T(100, 0, 280, 32, "Now Playing", "bartitle", "text", "center"),
           I(2, 40, 156, 68, "cloud"),
-          I(84, 198, 72, 32, "sparkles"),
+          I(84, 198, 72, 32, "sparkles", **{"if": "!playing"}),
+          I(84, 198, 72, 32, "twinkle", frames=2, fps=2, **{"if": "playing"}),
           I(4, 192, 144, 168, "bunny"),
           I(150, 46, 322, 266, "frame", slice=[8, 8, 8, 8]),
           {"type": "art", "x": 162, "y": 60, "size": 118, "radius": 6},
@@ -1464,6 +1545,11 @@ def bunny_bow():
             P("titlebar"), T(100, 0, 280, 32, "Bunny Bow", "bartitle", "text", "center")]
     s.parts["row310"] = row_elements(st, 310, False)
     s.parts["row310_focused"] = row_elements(st, 310, True)
+    # While music plays the sparkles twinkle (Y2Reborn #141): the second frame without them.
+    s.images["twinkle"] = sheet_frames([
+        s.images["sparkles"],
+        decor([(HEART_PX, 9, 0), (FLOWER_PX, 30, 2)], (36, 16))])
+    pixel_icons(s)
     standard(s, st, np, home)
     s.screens["volume"] = [I(40, 290, 400, 52, "frame", slice=[8, 8, 8, 8]),
                            {"type": "icon", "x": 56, "y": 305, "size": 22, "icon": "speaker", "color": "text"},
@@ -1803,6 +1889,9 @@ def pixel_quest():
     }
     for i in range(1, len(PQ_SKY)):
         s.images[f"dither{i}"] = pq_dither(PQ_SKY[i - 1][1], PQ_SKY[i][1])
+    s.images["prompt"] = sheet_frames([pq_art(["wwwww", ".www.", "..w..", "....."], {"w": "#FFD45A"}),
+                                       pq_art([".....", "wwwww", ".www.", "..w.."], {"w": "#FFD45A"})])
+    pixel_icons(s)
     st = Style(row_h=34, top=46)
     bar = lambda x, y, w, h, value: {"type": "bar", "x": x, "y": y, "w": w, "h": h, "value": value,
                                      "track_image": "track", "fill_image": "fill", "slice": [6, 6, 6, 6]}
@@ -1847,9 +1936,8 @@ def pixel_quest():
           bar(76, 293, 278, 14, "progress"),
           T(360, 290, 94, 20, "{elapsed}/{duration}", "small", "text", "right"),
           T(28, 318, 404, 22, "{output}", "small", "muted"),
-          # A small gold prompt triangle: the dialogue goes on.
-          R(444, 332, 10, 2, "accent", **{"if": "playing"}), R(446, 334, 6, 2, "accent", **{"if": "playing"}),
-          R(448, 336, 2, 2, "accent", **{"if": "playing"})]
+          # A small gold prompt triangle: the dialogue goes on. It bobs (Y2Reborn #141).
+          I(444, 332, 10, 8, "prompt", frames=2, fps=3, **{"if": "playing"})]
     home = [P("backdrop"), *pq_window_at(12, 48, 264, 302),
             {"type": "list", "x": 20, "y": 58, "w": 248, "rows": 8, "row_height": 34,
              "row": [P("row248")], "focused": [P("row248_focused")]},
@@ -2214,7 +2302,16 @@ def gilded_grove():
         s.parts[f"row{w}_focused"] = gg_row(w, True)
     s.parts["row252"] = gg_row(252, False)
     s.parts["row252_focused"] = gg_row(252, True)
+    # Fireflies that glow and fade while music plays (Y2Reborn #141).
+    s.images["firefly"] = sheet_frames([gg_mote().copy() for _ in range(6)])
+    fly = s.images["firefly"]
+    for i, a in enumerate((0.25, 0.5, 0.85, 1.0, 0.7, 0.4)):
+        cell = fly.crop((i * 24, 0, i * 24 + 24, 24))
+        cell.putalpha(cell.getchannel("A").point(lambda v, a=a: round(v * a)))
+        fly.paste(cell, (i * 24, 0))
     np = [P("backdrop"), P("titlebar"),
+          *[I(x, y, 20, 20, "firefly", frames=6, fps=4, **{"if": "playing"})
+            for x, y in ((448, 56), (206, 230), (440, 238))],
           *GS(130, 0, 220, 32, "NOW PLAYING", "row_title", "text", "center", tracking=3),
           I(-8, 26, 236, 236, "glow"),
           {"type": "art", "x": 24, "y": 58, "size": 172, "radius": 6},

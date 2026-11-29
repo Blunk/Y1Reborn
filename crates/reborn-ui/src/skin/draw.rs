@@ -849,6 +849,46 @@ fn fill_picture(
     }
 }
 
+/// How many of `list`'s first nodes are the highlight (shapes and pictures), and whether the node
+/// after them is a group (a `part`) whose own leading shapes belong to it too.
+fn highlight(list: &[Node]) -> (usize, bool) {
+    let lead = list
+        .iter()
+        .take_while(|n| {
+            n.turn.is_none()
+                && matches!(
+                    n.el,
+                    El::Rect { .. } | El::Gradient { .. } | El::Picture { .. }
+                )
+        })
+        .count();
+    let group = lead == 0
+        && list
+            .first()
+            .is_some_and(|n| n.turn.is_none() && matches!(n.el, El::Group { .. }));
+    (lead, group)
+}
+
+/// A focused row in two passes: its highlight (`first`), then everything else, at the same place.
+fn split(c: &mut Canvas, s: &Scene, list: &[Node], ox: f32, oy: f32, row: &Row, first: bool) {
+    let (lead, group) = highlight(list);
+    if group {
+        let node = &list[0];
+        if s.when(node, Some(row)) {
+            if let El::Group { dx, dy, children } = &node.el {
+                split(c, s, children, ox + dx, oy + dy, row, first);
+            }
+        }
+        if !first {
+            nodes(c, s, &list[1..], ox, oy, Some(row));
+        }
+    } else if first {
+        nodes(c, s, &list[..lead], ox, oy, Some(row));
+    } else {
+        nodes(c, s, &list[lead..], ox, oy, Some(row));
+    }
+}
+
 /// A list's scrollbar: its track and a thumb for the `rows` shown of `count` from `start`.
 fn scrollbar(
     c: &mut Canvas,
@@ -1137,17 +1177,9 @@ fn element(c: &mut Canvas, s: &Scene, el: &El, ox: f32, oy: f32, row: Option<&Ro
                 let mark = c.draw.len();
                 s.label_end.set(None);
                 if r.focused && glide {
-                    // The highlight: the focused row's leading shapes and pictures.
-                    let lead = focused
-                        .iter()
-                        .take_while(|n| {
-                            matches!(
-                                n.el,
-                                El::Rect { .. } | El::Gradient { .. } | El::Picture { .. }
-                            )
-                        })
-                        .count();
-                    nodes(c, s, &focused[..lead], b.x, y, Some(&r));
+                    // The highlight: the focused row's leading shapes and pictures (inside a
+                    // leading part or group too), drawn first and marked to glide on its own.
+                    split(c, s, focused, b.x, y, &r, true);
                     let end = c.draw.len();
                     if end > mark {
                         c.mark_moving(Moving::Focus {
@@ -1157,7 +1189,7 @@ fn element(c: &mut Canvas, s: &Scene, el: &El, ox: f32, oy: f32, row: Option<&Ro
                             layer,
                         });
                     }
-                    nodes(c, s, &focused[lead..], b.x, y, Some(&r));
+                    split(c, s, focused, b.x, y, &r, false);
                 } else {
                     let template = if r.focused { focused } else { plain };
                     nodes(c, s, template, b.x, y, Some(&r));

@@ -1371,3 +1371,41 @@ fn a_skins_list_glides_and_smooth_scrolling_turns_it_off() {
     ui.action(&mut m, &tracks, reborn_core::Action::NavigateDown);
     assert_eq!(highlight_y(&mut ui, &m), 110., "jumps");
 }
+
+/// The shipped skins keep their focused row in a part (`row_focused`): its leading highlight glides.
+#[test]
+fn a_highlight_inside_a_part_glides_too() {
+    let tracks = library(30);
+    let skin = compile_test(
+        r##"{"list": [{"type": "list", "x": 0, "y": 30, "w": 480, "rows": 4, "row_height": 40,
+           "row": [{"type": "text", "x": 10, "y": 0, "w": 300, "h": 40, "text": "{label}"}],
+           "focused": [{"type": "part", "name": "focused"}]}]}"##,
+    )
+    .unwrap_err();
+    assert!(skin.contains("no part named"), "{skin}");
+    let text = manifest(
+        r##"{"list": [{"type": "list", "x": 0, "y": 30, "w": 480, "rows": 4, "row_height": 40,
+           "row": [{"type": "text", "x": 10, "y": 0, "w": 300, "h": 40, "text": "{label}"}],
+           "focused": [{"type": "part", "name": "focused"}]}]}"##,
+    )
+    .replace(
+        r#""parts": {"#,
+        r##""parts": {"focused": [{"type": "rect", "x": 0, "y": 0, "w": 480, "h": 40, "color": "accent"},
+            {"type": "text", "x": 10, "y": 0, "w": 300, "h": 40, "text": "{label}", "color": "white"}], "##,
+    );
+    let mut ui = skinned(compile("test", &text, &files()).unwrap());
+    ui.ui_motion = true;
+    let mut m = model(Screen::Tracks);
+    let accent = 0x2A69_D2FF;
+    let y = |ui: &mut Ui, m: &AppModel| {
+        let quads = ui.draw(m, &tracks, false);
+        coloured(&quads, accent)
+            .iter()
+            .find(|q| q.w == 480.)
+            .map(|q| q.y)
+            .unwrap()
+    };
+    assert_eq!(y(&mut ui, &m), 30.);
+    ui.action(&mut m, &tracks, reborn_core::Action::NavigateDown);
+    assert!(y(&mut ui, &m) < 70., "glides inside the part");
+}
