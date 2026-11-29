@@ -214,6 +214,11 @@ pub(crate) fn apply(ui: &crate::Ui, m: &AppModel, c: &mut Canvas) {
                 y,
                 layer,
             } => {
+                // A skin's focused row (layers 2 and 3) is marked only to keep still while its list
+                // scrolls: it lands at once, text and highlight together.
+                if layer >= 2 {
+                    continue;
+                }
                 let key = format!("focus:{layer}:{screen}");
                 let mut v = ease(&key, None, y, QUICK, 0.3);
                 if (y - v).abs() > 160. {

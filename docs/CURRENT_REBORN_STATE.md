@@ -17,7 +17,9 @@
 - **Icons** (#164): manifest `icons` (icon name → picture) used by `icon` and `indicators`, tinted like the icon;
   picture `no_cover` for `art` `current` without a cover. Cover Flow's tiles and Reborn's own drawing keep theirs.
 - **Gliding lists** (#114): a skin list draws one row more on each side and marks `Moving::Rows` (strict clipping
-  while moving) and the focused template's leading rect/gradient/image as `Moving::Focus` layer 2 (3 in sheets);
+  while moving) and the whole focused row as `Moving::Focus` layer 2 (3 in sheets), which `motion::apply` never eases:
+  it lands at once and only keeps still while the rows scroll (9.3.45: in 9.3.44 the highlight alone glided ≈125 ms,
+  so the row left looked still selected and the new row's light text sat on the plain background);
   `skinned` runs `motion::apply` with only those marks (a `native` part's marks are dropped). Setting
   `smooth_scrolling` (Customize › Browsing › Smooth Scrolling, default on) turns every list and highlight glide off,
   Reborn's own too. Previews: `16b-volume-wheel-home`; examples Ember (turn), Poster (`screen_now_playing`), Console
@@ -25,8 +27,7 @@
 - **Shipped skins** use them where they fit (`tools/assets/build_skins.py`, Classic by hand): iPod family volume in the
   progress bar's place on Now Playing (`ipod_volume`), Winamp no volume line on Now Playing, Cassette reels /
   Terminal cursor / Pixel Quest arrow / Bunny Bow sparkles / Gilded Grove fireflies as sprite sheets while playing,
-  Terminal `tile` and Neon `reveal` bars, pixel `icons` in Pixel Quest and Bunny Bow. A focused highlight inside a
-  leading part or group glides too (`draw::split`), so every shipped skin's highlight glides (Zune has none).
+  Terminal `tile` and Neon `reveal` bars, pixel `icons` in Pixel Quest and Bunny Bow.
 
 ## The player's name (#217)
 

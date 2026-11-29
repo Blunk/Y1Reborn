@@ -309,10 +309,9 @@ whole screen (Cover Flow, the equalizer, the keyboard), `status` for Reborn's cl
 (Poster). `"recolor": false` keeps Reborn's own colours (Console's equalizer). Draw your own title bar over a
 `screen` part, with an opaque background so Reborn's title doesn't show through.
 
-**Lists that glide.** Rows slide from one to the next by themselves. Your highlight slides with the focus if
-it comes first in `focused` (or first in the part `focused` names): the leading `rect`, `gradient` and `image`
-elements are the highlight, everything after them is drawn at the new row at once. Every shipped skin is built
-that way.
+**Lists that glide.** Rows slide by themselves when the list scrolls. The focused row is drawn whole at the new
+row at once, highlight and text together, and keeps still while the other rows slide past it, so a light text on
+your highlight never shows on the plain background. Nothing to do in your skin.
 
 **Things that move.** A sprite sheet (`"frames"`, `"fps"`) loops while it shows; give it `"if": "playing"` so
 it rests with the music. Cassette turns its reels, Terminal blinks its cursor, Pixel Quest bobs the arrow under
@@ -363,8 +362,7 @@ practice for every skin, because without them a listener misses something Reborn
 - [ ] **Cover shape:** `"cover_shape": "rounded"` or `"square"`, matching your Now Playing cover.
 
 Also worth checking: an empty list (`"if": "empty"` with `{empty_title}` and `{empty_body}`), the volume overlay
-(`volume`), menus that slide up (`sheet`) and questions (`dialog`), and that your highlight comes first in
-`focused` so it glides ([lists that glide](#recipes-for-a-completely-different-look)). A skin that leaves them out gets Reborn's, in
+(`volume`), menus that slide up (`sheet`) and questions (`dialog`) ([lists that glide](#recipes-for-a-completely-different-look)). A skin that leaves them out gets Reborn's, in
 its colours, which is fine.
 
 ## Testing your skin
@@ -543,9 +541,8 @@ row, a `group` or a `part` they count from that row's or group's corner.
 a `group` or `part` turns about its `x y`). Text, pictures, covers and bars turn with it, for a tilted label or a
 record at an angle. Round covers keep their corners in `bg`, so put them on a plain background.
 
-**Lists glide** from row to row as Reborn's own do: the rows slide, and the focused row's leading `rect`,
-`gradient` and `image` elements (its highlight) slide to the new row on their own. Keep the highlight first in
-`focused`. Rows show only whole while they slide, so nothing slides over your title bar. Listeners who prefer
+**Lists glide** when they scroll: the rows slide, and the focused row (highlight and text) lands at once and
+keeps still while they pass. Rows show only whole while they slide, so nothing slides over your title bar. Listeners who prefer
 rows that jump turn **Settings › Customize › Browsing › Smooth Scrolling** off.
 
 ### Text values

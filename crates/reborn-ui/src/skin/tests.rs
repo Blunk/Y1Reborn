@@ -1340,41 +1340,64 @@ fn a_skin_can_draw_reborns_icons_and_the_missing_cover() {
     assert!(error.contains("unknown icon \"teapot\""), "{error}");
 }
 
-/// Y2Reborn #114: a skin's list glides like Reborn's own (one row more on each side, the
-/// highlight on its own) unless Smooth Scrolling is off.
+/// Y2Reborn #114: a skin's list glides like Reborn's own (one row more on each side) unless
+/// Smooth Scrolling is off. Its focused row lands at once, highlight and light text together: in
+/// 9.3.44 the highlight trailed alone, so the row left looked still selected and the new row's
+/// white text sat on the plain background.
 #[test]
 fn a_skins_list_glides_and_smooth_scrolling_turns_it_off() {
     let tracks = library(30);
     let mut ui = skinned(compile_test(LIST).unwrap());
     ui.ui_motion = true;
     let mut m = model(Screen::Tracks);
-    let accent = 0x2A69_D2FF;
-    let highlight_y = |ui: &mut Ui, m: &AppModel| {
-        let quads = ui.draw(m, &tracks, false);
-        coloured(&quads, accent)
-            .iter()
-            .find(|q| q.w == 480.)
-            .map(|q| q.y)
-            .unwrap()
-    };
-    assert_eq!(highlight_y(&mut ui, &m), 30.);
+    assert_eq!(focused_row(&mut ui, &m, &tracks), (30., 30.));
     ui.action(&mut m, &tracks, reborn_core::Action::NavigateDown);
-    // On its way from the first row to the second.
-    let y = highlight_y(&mut ui, &m);
-    assert!(y < 70., "glides: {y}");
+    assert_eq!(
+        focused_row(&mut ui, &m, &tracks),
+        (70., 70.),
+        "lands at once"
+    );
     // The row below the window is drawn to slide in, hidden while the list rests.
     let quads = ui.draw(&m, &tracks, false);
     assert!(quads
         .iter()
         .any(|q| q.y >= 190. && q.y < 230. && q.color & 0xFF == 0));
-    m.settings.smooth_scrolling = false;
+    // At the last row the list scrolls: the other rows glide, the focused row keeps still.
     ui.action(&mut m, &tracks, reborn_core::Action::NavigateDown);
-    assert_eq!(highlight_y(&mut ui, &m), 110., "jumps");
+    ui.action(&mut m, &tracks, reborn_core::Action::NavigateDown);
+    focused_row(&mut ui, &m, &tracks);
+    ui.action(&mut m, &tracks, reborn_core::Action::NavigateDown);
+    assert_eq!(
+        focused_row(&mut ui, &m, &tracks),
+        (150., 150.),
+        "stays while scrolling"
+    );
+    assert!(ui.motion.settling(), "the rows glide");
+    m.settings.smooth_scrolling = false;
+    ui.action(&mut m, &tracks, reborn_core::Action::NavigateUp);
+    assert_eq!(focused_row(&mut ui, &m, &tracks), (110., 110.), "jumps");
 }
 
-/// The shipped skins keep their focused row in a part (`row_focused`): its leading highlight glides.
+/// The focused row's highlight (the accent rect) and the top of its white text, as drawn now.
+fn focused_row(ui: &mut Ui, m: &AppModel, tracks: &[Track]) -> (f32, f32) {
+    let quads = ui.draw(m, tracks, false);
+    let highlight = coloured(&quads, 0x2A69_D2FF)
+        .iter()
+        .find(|q| q.w == 480.)
+        .map(|q| q.y)
+        .expect("the highlight");
+    let text = coloured(&quads, 0xFFFF_FFFF)
+        .iter()
+        .filter(|q| q.y >= 30. && q.x < 300.)
+        .map(|q| q.y)
+        .fold(f32::MAX, f32::min);
+    // Glyphs sit inside their 40-px row: report the row they are in.
+    (highlight, 30. + ((text - 30.) / 40.).floor() * 40.)
+}
+
+/// The shipped skins keep their focused row in a part (`row_focused`): it lands whole too.
 #[test]
-fn a_highlight_inside_a_part_glides_too() {
+fn a_highlight_inside_a_part_lands_with_its_row() {
     let tracks = library(30);
     let skin = compile_test(
         r##"{"list": [{"type": "list", "x": 0, "y": 30, "w": 480, "rows": 4, "row_height": 40,
@@ -1407,5 +1430,5 @@ fn a_highlight_inside_a_part_glides_too() {
     };
     assert_eq!(y(&mut ui, &m), 30.);
     ui.action(&mut m, &tracks, reborn_core::Action::NavigateDown);
-    assert!(y(&mut ui, &m) < 70., "glides inside the part");
+    assert_eq!(y(&mut ui, &m), 70., "lands with its row");
 }
