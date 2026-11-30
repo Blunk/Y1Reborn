@@ -41,6 +41,7 @@ mod screens;
 mod search;
 mod search_flow;
 mod selects;
+mod settings_help;
 pub mod skin;
 mod storage_use;
 mod text;
@@ -525,6 +526,9 @@ pub struct Ui {
     last_step: Option<Instant>,
     /// The library's audiobooks, kept until the library changes.
     books: RefCell<Option<views_books::BookCache>>,
+    /// The settings row a "more about" page explains (hold Select on it; Settings v2), for its
+    /// Restore Default. Not saved: a restored session shows the text without the button.
+    pub(crate) more_about: Option<String>,
     /// Customize > Buttons: the draft, the trial after Save, a refused save's reason.
     buttons: buttons_page::ButtonsUi,
     /// The Audiobooks rows, kept until the library, a book's progress, the chapters known or the

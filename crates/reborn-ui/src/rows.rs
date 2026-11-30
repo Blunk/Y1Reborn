@@ -79,6 +79,11 @@ impl Ui {
             Screen::Videos => views_videos::rows(tracks),
             Screen::Diagnostics => diagnostics::root(m),
             Screen::DiagnosticSection => diagnostics::section_rows(m, &m.navigation.filter),
+            // A "more about" page offers the way back to how the setting came (Settings v2).
+            Screen::ValueDetail if self.restorable(m).is_some() => vec![
+                Item::new("Restore Default", "more_restore"),
+                Item::new("Back", "back"),
+            ],
             Screen::ValueDetail => vec![Item::new("Back", "back")],
             Screen::TextEntry | Screen::Pairing => vec![],
             _ => pages::page(self, m, tracks).rows,

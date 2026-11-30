@@ -260,6 +260,10 @@ impl Ui {
         else {
             return;
         };
+        // Settings v2: holding Select on a setting explains it.
+        if self.open_more(m, &row.label, &row.key) {
+            return;
+        }
         m.navigation.context_target = Some(m.navigation.focus);
         m.navigation.context_key = Some(row.key);
         if self.context_rows(m, tracks).is_empty() {
@@ -526,6 +530,7 @@ impl Ui {
             return Effect::None;
         }
         if key.starts_with("value:") {
+            self.more_about = None;
             Self::go(m, Screen::ValueDetail, key.trim_start_matches("value:"));
             return Effect::None;
         }

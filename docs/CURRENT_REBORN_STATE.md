@@ -1,5 +1,26 @@
 # Current Reborn state on the Y2
 
+## Settings v2: eight places that say what they hold, every setting explained
+
+- **Tree** ([map](ui/REBORN-SETTINGS-MAP.md), [plan](ui/REBORN-SETTINGS-V2-PLAN.md)): Bluetooth (› Sound Quality =
+  `Screen::Bluetooth` + `pages::BT_CODECS`, the codec rows out of the service menu), Wi-Fi, Sound (a plain
+  `group_page`; Output a row with the codec), Display & Skin (Brightness, Screen Off After, Skin, Smooth Scrolling),
+  Buttons & Wheel (`Screen::Customize` without a filter: Buttons, Hold Time, Wheel Click, Haptics, Lists Wrap
+  Around), Library (Home Menu and Browsing first; Browsing without Smooth Scrolling and Wrap Around), Battery
+  (`Screen::Battery`: facts + Battery Saver, whose picker keeps `SettingsDisplay` + "battery_saver"), System (Name
+  out of About, Date & Time with Time Zone as its first row). No new `Screen` value.
+- **Words** (`settings_help.rs`): `HELP` (key, a `*` suffix for prefixes; hint; longer text), `explained(m)` (the
+  screens whose focused row's hint `pages::page` puts in `status` when the page has none), `more` (longer text or
+  hint + "Out of the box: …"; `None` for places and links), `restore` (the default's effect while it differs).
+  `customize::hint` is gone (`customize::default_name` names a picker's default).
+- **Hold Select** (`open_context` → `Ui::open_more`): `Screen::ValueDetail` "label\x1ftext" with `Ui::more_about`
+  (not saved); `rows.rs` adds `more_restore` while `restorable`; `views_system::value_detail` draws the buttons
+  in a row; `selects` "more_restore" restores, goes back and flashes.
+- **Path title**: `screens::screen_title` = "Parent › Title" when the last history frame and the screen are both
+  `in_settings` (not the root); `status_bar` drops the parent where `text::width` exceeds the room; the
+  ValueDetail page takes its page's title. Root, Display & Skin and Output draw the hint (`ROOT_HINT` one line).
+- Host only (previews 20–51n, Classic skin checked): nothing tried on a player.
+
 ## Skin engine: turning, sprite sheets, bar fills, screen and volume conditions, icons, gliding lists
 
 - **Turning** (#186): `angle` + `origin` on any element but `list`/`native` (`skin::Turn` on `Node`); `draw::turn`
@@ -21,7 +42,7 @@
   it lands at once and only keeps still while the rows scroll (9.3.45: in 9.3.44 the highlight alone glided ≈125 ms,
   so the row left looked still selected and the new row's light text sat on the plain background);
   `skinned` runs `motion::apply` with only those marks (a `native` part's marks are dropped). Setting
-  `smooth_scrolling` (Customize › Browsing › Smooth Scrolling, default on) turns every list and highlight glide off,
+  `smooth_scrolling` (Display & Skin › Smooth Scrolling, default on) turns every list and highlight glide off,
   Reborn's own too. Previews: `16b-volume-wheel-home`; examples Ember (turn), Poster (`screen_now_playing`), Console
   (sprite, tile, reveal, volume by input, icon, no_cover). Host only: nothing tried on a player.
 - **Shipped skins** use them where they fit (`tools/assets/build_skins.py`, Classic by hand): iPod family volume in the

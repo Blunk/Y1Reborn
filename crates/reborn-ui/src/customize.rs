@@ -1,11 +1,11 @@
-//! Settings > Customize: how Reborn behaves, in three short pages (owner, 9.2.10): what Home shows
-//! (Home Menu), how the library lists look and end (Browsing) and what the buttons do (Buttons,
-//! with its own pages in `buttons_page`). They are Customize with the navigation filter naming the page, so a session
-//! saved here reads in older versions. A setting with three or more choices opens a picker
-//! ("choose:<setting>"); on/off is a switch; two named choices step on Select. The line under each
-//! page says what the setting in focus does.
-use crate::buttons_page::{parse, ButtonPage};
-use crate::pages::{home_summary, row, Page};
+//! `Screen::Customize`'s pages (Settings v2): Buttons & Wheel itself (no filter: the buttons, the
+//! hold time, the wheel's click, haptics and how lists end), Buttons (with its own pages in
+//! `buttons_page`) and Library's Browsing. They are Customize with the navigation filter naming the
+//! page, so a session saved here reads in older versions. A setting with three or more choices
+//! opens a picker ("choose:<setting>"); on/off is a switch; two named choices step on Select. The
+//! line under each page says what the setting in focus does (`settings_help`).
+use crate::buttons_page::parse;
+use crate::pages::{row, Page};
 use crate::{RowKind, Ui};
 use reborn_core::{
     AlbumOrder, AlbumView, AppModel, ArtistAlbums, ArtistsList, Effect, Haptics, WheelClick,
@@ -26,22 +26,8 @@ pub(crate) fn page(ui: &Ui, m: &AppModel) -> Page {
     if let Some(setting) = filter.strip_prefix(CHOOSE) {
         return picker(m, setting);
     }
-    match parse(filter) {
-        Some(ButtonPage::Main) => {
-            let mut page = ui.button_page(m, ButtonPage::Main);
-            page.rows.extend([
-                row("Wheel Click", "wheel_click", "")
-                    .with_kind(RowKind::Toggle(m.settings.wheel_click == WheelClick::On)),
-                row("Haptics", "choose:haptics", current(m, "haptics")).with_kind(RowKind::Chevron),
-            ]);
-            let focused = page.rows.get(m.navigation.focus).map(|r| r.key.as_str());
-            if let Some(line) = focused.and_then(hint) {
-                page.status = Some(line.into());
-            }
-            return page;
-        }
-        Some(button_page) => return ui.button_page(m, button_page),
-        None => {}
+    if let Some(button_page) = parse(filter) {
+        return ui.button_page(m, button_page);
     }
     let rows = match filter {
         BROWSING => vec![
@@ -64,33 +50,36 @@ pub(crate) fn page(ui: &Ui, m: &AppModel) -> Page {
                 "artists_list",
                 artists_list(m.settings.artists_list),
             ),
-            row(
-                "Lists Wrap Around",
-                "choose:wrap_around",
-                current(m, "wrap_around"),
-            )
-            .with_kind(RowKind::Chevron),
-            row("Smooth Scrolling", "smooth_scrolling", "")
-                .with_kind(RowKind::Toggle(m.settings.smooth_scrolling)),
             row("Audiobook Series", "audiobook_series", "")
                 .with_kind(RowKind::Toggle(m.settings.audiobook_series)),
             row("FM Radio", "fm_radio", "").with_kind(RowKind::Toggle(m.settings.fm_radio)),
         ],
+        // Buttons & Wheel: how the player answers your hands.
         _ => vec![
-            row("Home Menu", "home_menu", home_summary(m)).with_kind(RowKind::Chevron),
-            row("Browsing", "customize:browsing", "").with_kind(RowKind::Chevron),
             row(
                 "Buttons",
                 "customize:buttons",
                 m.settings.buttons.active_name(),
             )
             .with_kind(RowKind::Chevron),
+            row(
+                "Hold Time",
+                "customize:buttons:hold",
+                m.settings.buttons.hold.label(),
+            )
+            .with_kind(RowKind::Chevron),
+            row("Wheel Click", "wheel_click", "")
+                .with_kind(RowKind::Toggle(m.settings.wheel_click == WheelClick::On)),
+            row("Haptics", "choose:haptics", current(m, "haptics")).with_kind(RowKind::Chevron),
+            row(
+                "Lists Wrap Around",
+                "choose:wrap_around",
+                current(m, "wrap_around"),
+            )
+            .with_kind(RowKind::Chevron),
         ],
     };
-    let mut page = Page::rows(rows);
-    let focused = page.rows.get(m.navigation.focus).map(|r| r.key.as_str());
-    page.status = focused.and_then(hint).map(str::to_owned);
-    page
+    Page::rows(rows)
 }
 
 /// The title of a Customize page.
@@ -103,30 +92,21 @@ pub(crate) fn title(filter: &str) -> String {
         f => f
             .strip_prefix(CHOOSE)
             .and_then(|setting| choices(&AppModel::default(), setting))
-            .map_or("Customize", |(name, _)| name),
+            .map_or("Buttons & Wheel", |(name, _)| name),
     }
     .into()
 }
 
-/// What the setting behind a row does, in one line.
-fn hint(key: &str) -> Option<&'static str> {
+/// The name of how a two- or three-way setting came (`settings_help`'s "Out of the box").
+pub(crate) fn default_name(key: &str) -> Option<&'static str> {
+    let d = AppModel::default();
     Some(match key {
-        "home_menu" => "Which places Home shows, and in which order.",
-        "customize:browsing" => "How albums and artists are listed, and how lists end.",
-        "customize:buttons" => "What each button does, in layouts you can go back from.",
-        "album_view" => "Albums and audiobooks as covers sliding past, or as a list.",
-        "album_order" => "Albums A to Z by title, or each artist's albums together.",
-        "choose:artist_albums" => {
-            "How an artist's albums are ordered, on their page and in Albums by artist."
+        "album_order" => sort_albums(d.settings.album_order),
+        "artists_list" => artists_list(d.settings.artists_list),
+        k => {
+            let setting = k.strip_prefix(CHOOSE)?;
+            current(&d, setting)
         }
-        "artists_list" => "Everyone who sings on a song, or only each album's artist.",
-        "choose:wrap_around" => "Whether a list goes on at the top after its last row.",
-        "smooth_scrolling" => "Lists glide from row to row, in skins too. Off: they jump.",
-        "audiobook_series" => "A series as one row that opens its books, in series order.",
-        "fm_radio" => "Whether Radio shows FM. Turn it off on a player that receives no FM.",
-        "wheel_click" => "A soft tick on each wheel step while no music plays.",
-        "choose:haptics" => "A short buzz on each button press.",
-        _ => return None,
     })
 }
 

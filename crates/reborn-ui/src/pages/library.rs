@@ -21,7 +21,10 @@ pub(super) fn page(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
     let last = m.library.last_scan.as_ref().filter(|_| !m.library.scanning);
     Page {
         status: last.and_then(crate::components::left_out_note),
+        // Settings v2: what Home shows and how the lists read are about your music too.
         ..Page::rows(vec![
+            row("Home Menu", "home_menu", home_summary(m)).with_kind(RowKind::Chevron),
+            row("Browsing", "customize:browsing", "").with_kind(RowKind::Chevron),
             disabled(
                 row("Scan for Music", "scan_library", scan),
                 !m.library.scanning,

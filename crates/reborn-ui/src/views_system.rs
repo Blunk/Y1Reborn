@@ -44,12 +44,14 @@ pub fn page(c: &mut Canvas, ui: &Ui, m: &AppModel, tracks: &[Track], interactive
     };
     let focus = m.navigation.focus.min(page.rows.len().saturating_sub(1));
     match m.screen {
-        Screen::ValueDetail => value_detail(c, m, interactive),
+        Screen::ValueDetail => value_detail(c, m, &ui.rows(m, tracks), interactive),
         _ => group_page(c, ui, m, &page, focus, interactive, 38.),
     }
 }
 
-fn value_detail(c: &mut Canvas, m: &AppModel, interactive: bool) {
+/// A value, or what a setting does (hold Select on it): its words, then its buttons in a row
+/// (Restore Default while the setting differs from how it came, and Back).
+fn value_detail(c: &mut Canvas, m: &AppModel, rows: &[crate::Item], interactive: bool) {
     let (title, value) = m
         .navigation
         .filter
@@ -67,14 +69,20 @@ fn value_detail(c: &mut Canvas, m: &AppModel, interactive: bool) {
         );
         cy += 22.;
     }
-    components::button(
-        c,
-        24.,
-        HEIGHT - 56.,
-        96.,
-        34.,
-        "Back",
-        Face::S13,
-        interactive,
-    );
+    let focus = m.navigation.focus.min(rows.len().saturating_sub(1));
+    let mut x = 24.;
+    for (i, row) in rows.iter().enumerate() {
+        let w = if row.key == "back" { 96. } else { 160. };
+        components::button(
+            c,
+            x,
+            HEIGHT - 56.,
+            w,
+            34.,
+            &row.label,
+            Face::S13,
+            interactive && i == focus,
+        );
+        x += w + 12.;
+    }
 }

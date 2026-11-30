@@ -183,7 +183,21 @@ fn disabled(mut item: Item, enabled: bool) -> Item {
     item
 }
 
+/// The screen's page; on a settings page the line under it says what the row in focus does
+/// (`settings_help`), unless the page has something of its own to say there.
 pub fn page(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
+    let mut page = page_of(ui, m, tracks);
+    if page.status.is_none() && crate::settings_help::explained(m) {
+        page.status = page
+            .rows
+            .get(m.navigation.focus)
+            .and_then(|r| crate::settings_help::hint(&r.key))
+            .map(str::to_owned);
+    }
+    page
+}
+
+fn page_of(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
     match m.screen {
         Screen::Home => Page::rows(home_rows(&m.settings, tracks)),
         Screen::Music => Page::rows(music(ui, m, tracks)),
@@ -201,6 +215,7 @@ pub fn page(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
         Screen::RadioStations => radio::radio_stations(ui),
         Screen::RadioCategories => radio::radio_categories(ui),
         Screen::RadioInfo => radio::radio_info(ui),
+        Screen::Bluetooth if m.navigation.filter == BT_CODECS => Page::rows(codec_rows(ui, m)),
         Screen::Bluetooth => radio_firmware(m, "Bluetooth").unwrap_or_else(|| bluetooth(ui, m)),
         Screen::PcTransfer => pc_transfer(m),
         Screen::SettingsAudio => sound(ui, m),
@@ -244,18 +259,22 @@ pub fn page(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
                 )
                 .with_kind(RowKind::Chevron),
             );
-            // Automatic says when it has turned the saver on (the card keeps the chosen level).
-            let saver = match m.settings.battery_saver {
-                reborn_core::BatterySaver::Automatic if m.battery_saver_active() => "On now",
-                choice => choice.label(),
-            };
-            rows.push(row("Battery Saver", "battery_saver", saver).with_kind(RowKind::Chevron));
+            // Settings v2: the look lives with the screen (Skin was a place of its own).
+            rows.push(row("Skin", "theme", skin_name(ui)).with_kind(RowKind::Chevron));
+            rows.push(
+                row("Smooth Scrolling", "smooth_scrolling", "")
+                    .with_kind(RowKind::Toggle(m.settings.smooth_scrolling)),
+            );
             Page::rows(rows)
         }
         Screen::Customize => crate::customize::page(ui, m),
         Screen::TimeZone => Page::rows(crate::time_zone::rows(ui, m)),
         Screen::DateTime => {
-            let mut page = Page::rows(crate::date_time::rows(ui, m));
+            // Settings v2: the time zone is part of the clock (it was a row of its own on System).
+            let mut rows = vec![row("Time Zone", "time_zone", crate::time_zone::summary(m))
+                .with_kind(RowKind::Chevron)];
+            rows.extend(crate::date_time::rows(ui, m));
+            let mut page = Page::rows(rows);
             page.status = Some(crate::date_time::hint(m).into());
             page
         }
@@ -277,7 +296,7 @@ pub fn page(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
                     .unwrap_or_else(|| "Y2Linux".into()),
             )
             .fact("Device", "Innioasis Y2")
-            .with_rows(about_rows(ui)),
+            .with_rows(about_rows()),
         Screen::Maintenance => Page::rows(vec![
             row(
                 "Reset Reborn Settings",
@@ -309,20 +328,13 @@ pub fn page(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
     }
 }
 
-/// System > About's rows: the player's Bluetooth name when the platform tells it (#217), the
-/// version (tapped seven times: the service menu) and the licenses.
-fn about_rows(ui: &Ui) -> Vec<Item> {
-    let mut rows = Vec::new();
-    if let Some(name) = &ui.bluetooth.name {
-        rows.push(row("Name", "device_name", name));
-    }
-    rows.push(row(
-        "Version",
-        "version",
-        short_version(reborn_core::VERSION),
-    ));
-    rows.push(Item::new("Licenses", "value:Licenses\u{1f}Reborn is free software under the MIT license. The system includes open-source components under their own licenses; their texts are installed with the system software."));
-    rows
+/// System > About's rows: the version (tapped seven times: the service menu) and the licenses.
+/// The player's name moved to System itself (Settings v2).
+fn about_rows() -> Vec<Item> {
+    vec![
+        row("Version", "version", short_version(reborn_core::VERSION)),
+        Item::new("Licenses", "value:Licenses\u{1f}Reborn is free software under the MIT license. The system includes open-source components under their own licenses; their texts are installed with the system software."),
+    ]
 }
 
 pub fn output_name(ui: &Ui, m: &AppModel) -> String {
@@ -339,20 +351,24 @@ pub fn output_name(ui: &Ui, m: &AppModel) -> String {
     }
 }
 
-/// Settings: eight places that fit on one screen, each answering one question (owner, 9.2.10):
-/// the radios, the sound, the screen, the look (Skin), how Reborn behaves (Customize), your music
-/// (Library) and the player itself (System). A new setting goes where its question is
-/// (docs/ui/REBORN-SETTINGS-MAP.md: find the place first, then add the setting).
+/// The look in use, by name.
+fn skin_name(ui: &Ui) -> &str {
+    ui.skin
+        .as_deref()
+        .map_or(if ui.light { "Reborn Light" } else { "Reborn" }, |s| {
+            s.name.as_str()
+        })
+}
+
+/// Settings: eight places that fit on one screen, each answering one question (Settings v2,
+/// docs/ui/REBORN-SETTINGS-MAP.md): the radios, the sound, the screen and its look, the buttons
+/// and the wheel, your music (Library), the battery and the player itself (System). A new
+/// setting goes where its question is: find the place first, then add the setting.
 fn settings(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
     let eq = if m.settings.eq_enabled || m.settings.eq_profile_on {
         eq_summary(m)
     } else {
         "Equalizer off".to_owned()
-    };
-    let brightness = if m.platform.brightness_available {
-        format!("Brightness {}%", m.settings.brightness)
-    } else {
-        String::new()
     };
     let songs = ui.library_counts(m, tracks)[2];
     let update = match update_summary(m) {
@@ -365,25 +381,20 @@ fn settings(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
         row("Bluetooth", "bluetooth", ui.bluetooth_summary()).with_kind(RowKind::Chevron),
         row("Wi-Fi", "wifi", ui.wifi_summary()).with_kind(RowKind::Chevron),
         row("Sound", "audio", eq).with_kind(RowKind::Chevron),
-        row("Display", "display", brightness).with_kind(RowKind::Chevron),
-        // Beta 7.5: the look is a place of its own, not a Display detail.
+        row("Display & Skin", "display", skin_name(ui)).with_kind(RowKind::Chevron),
         row(
-            "Skin",
-            "theme",
-            ui.skin
-                .as_deref()
-                .map_or(if ui.light { "Reborn Light" } else { "Reborn" }, |s| {
-                    s.name.as_str()
-                }),
+            "Buttons & Wheel",
+            "customize",
+            m.settings.buttons.active_name(),
         )
         .with_kind(RowKind::Chevron),
-        row("Customize", "customize", "").with_kind(RowKind::Chevron),
         row(
             "Library",
             "library",
             crate::components::count(songs, "song", "songs"),
         )
         .with_kind(RowKind::Chevron),
+        row("Battery", "battery", battery_summary(m)).with_kind(RowKind::Chevron),
         row("System", "update", update).with_kind(RowKind::Chevron),
     ])
 }
@@ -492,8 +503,26 @@ fn sound(ui: &Ui, m: &AppModel) -> Page {
         row("Normalize Volume", "replay_gain", "").with_kind(RowKind::Toggle(normalise)),
         row("Balance", "balance", balance_label(m.settings.balance)).with_kind(RowKind::Chevron),
         row("Playback", "playback", playback_summary(m)).with_kind(RowKind::Chevron),
-        row("Output", "output_page", output_name(ui, m)).with_kind(RowKind::Chevron),
+        row("Output", "output_page", output_line(ui, m)).with_kind(RowKind::Chevron),
     ])
+}
+
+/// Sound's Output row: where music plays, and over Bluetooth in which codec (the card that said
+/// so became a row in Settings v2, to leave room for the line under the page).
+fn output_line(ui: &Ui, m: &AppModel) -> String {
+    let codec = match &m.output {
+        reborn_core::AudioOutput::Bluetooth(address) => ui
+            .bluetooth
+            .devices
+            .iter()
+            .find(|d| &d.address == address)
+            .and_then(|d| d.codec.clone()),
+        reborn_core::AudioOutput::Wired => None,
+    };
+    match codec {
+        Some(codec) => format!("{} · {codec}", output_name(ui, m)),
+        None => output_name(ui, m),
+    }
 }
 
 /// Sound > Playback's value: how one song leads to the next.
@@ -503,21 +532,6 @@ fn playback_summary(m: &AppModel) -> String {
         0 => String::new(),
         ms => format!("Crossfade {}", crate::crossfade_label(ms)),
     }
-}
-
-/// The Output card's second line for the headphone jack.
-pub(crate) fn jack_summary(m: &AppModel) -> String {
-    format!(
-        "Level {} · Filter {}",
-        m.settings.hp_level.label(),
-        match m.settings.dac_filter {
-            reborn_core::DacFilter::Fast => "Fast",
-            reborn_core::DacFilter::FastPhaseCompensated => "Fast PC",
-            reborn_core::DacFilter::Slow => "Slow",
-            reborn_core::DacFilter::SlowPhaseCompensated => "Slow PC",
-            reborn_core::DacFilter::Nos => "NOS",
-        }
-    )
 }
 
 /// Where music plays (the current one checked), then the headphone jack's
@@ -891,6 +905,16 @@ fn bluetooth(ui: &Ui, m: &AppModel) -> Page {
         ),
         !scanning,
     ));
+    if !b.codec_choices.is_empty() {
+        rows.push(
+            row(
+                "Sound Quality",
+                "bt_codecs",
+                m.settings.codec_preference.label(),
+            )
+            .with_kind(RowKind::Chevron),
+        );
+    }
     let quality = m.platform.snapshot.bluetooth_quality;
     let mut page = Page::rows(rows);
     page.status = if quality.pending_restart {
@@ -916,6 +940,68 @@ fn bluetooth(ui: &Ui, m: &AppModel) -> Page {
         }
     };
     page
+}
+
+/// Bluetooth > Sound Quality (Settings v2; it was in the service menu): the codec to prefer and
+/// each codec's quality and Auto Rate the headphones offer.
+fn codec_rows(ui: &Ui, m: &AppModel) -> Vec<Item> {
+    let b = &ui.bluetooth;
+    let quality = m.platform.snapshot.bluetooth_quality;
+    let mut rows: Vec<Item> = vec![];
+    if !b.codec_choices.is_empty() {
+        rows.push(row(
+            "Codec Preference",
+            "codec_preference",
+            m.settings.codec_preference.label(),
+        ));
+    }
+    // SBC has one quality (standard); XQ and XQ+ went with Y2Reborn #123.
+    let sbc_abr = quality.sbc_abr_supported && b.sbc_quality_available;
+    if let Some(abr) = quality.requested_sbc_abr.filter(|_| sbc_abr) {
+        rows.push(disabled(
+            row("SBC Auto Rate", "sbc_abr", on_off(abr)),
+            m.platform.busy.is_none(),
+        ));
+    }
+    if b.codec_choices.contains(&reborn_core::CodecPreference::Aac) {
+        if quality.aac_supported {
+            if let Some(q) = quality.requested_aac {
+                rows.push(disabled(
+                    row("AAC Quality", "aac_quality", q.label()),
+                    m.platform.busy.is_none(),
+                ));
+            }
+        }
+        if quality.aac_abr_supported {
+            if let Some(abr) = quality.requested_aac_abr {
+                rows.push(disabled(
+                    row("AAC Auto Rate", "aac_abr", on_off(abr)),
+                    m.platform.busy.is_none(),
+                ));
+            }
+        }
+    }
+    if b.codec_choices
+        .contains(&reborn_core::CodecPreference::Ldac)
+    {
+        if quality.ldac_supported {
+            if let Some(q) = quality.requested_quality {
+                rows.push(disabled(
+                    row("LDAC Quality", "ldac_quality", q.label()),
+                    m.platform.busy.is_none(),
+                ));
+            }
+        }
+        if quality.abr_supported {
+            if let Some(abr) = quality.requested_abr {
+                rows.push(disabled(
+                    row("LDAC Auto Rate", "ldac_abr", on_off(abr)),
+                    m.platform.busy.is_none(),
+                ));
+            }
+        }
+    }
+    rows
 }
 
 fn pc_transfer(m: &AppModel) -> Page {
@@ -984,64 +1070,9 @@ fn lastfm_summary(ui: &Ui, m: &AppModel) -> String {
 /// listener does not. Reached by tapping the version in About & Updates.
 fn system(ui: &Ui, m: &AppModel) -> Page {
     let s = &m.platform.snapshot;
-    let b = &ui.bluetooth;
-    let quality = m.platform.snapshot.bluetooth_quality;
+    let _ = ui;
     let mut rows: Vec<Item> = vec![];
-    if !b.codec_choices.is_empty() {
-        rows.push(row(
-            "Codec Preference",
-            "codec_preference",
-            m.settings.codec_preference.label(),
-        ));
-    }
-    // SBC has one quality (standard); XQ and XQ+ went with Y2Reborn #123.
-    let sbc_abr = quality.sbc_abr_supported && b.sbc_quality_available;
-    if let Some(abr) = quality.requested_sbc_abr.filter(|_| sbc_abr) {
-        rows.push(disabled(
-            row("SBC Auto Rate", "sbc_abr", on_off(abr)),
-            m.platform.busy.is_none(),
-        ));
-    }
-    if b.codec_choices.contains(&reborn_core::CodecPreference::Aac) {
-        if quality.aac_supported {
-            if let Some(q) = quality.requested_aac {
-                rows.push(disabled(
-                    row("AAC Quality", "aac_quality", q.label()),
-                    m.platform.busy.is_none(),
-                ));
-            }
-        }
-        if quality.aac_abr_supported {
-            if let Some(abr) = quality.requested_aac_abr {
-                rows.push(disabled(
-                    row("AAC Auto Rate", "aac_abr", on_off(abr)),
-                    m.platform.busy.is_none(),
-                ));
-            }
-        }
-    }
-    if b.codec_choices
-        .contains(&reborn_core::CodecPreference::Ldac)
-    {
-        if quality.ldac_supported {
-            if let Some(q) = quality.requested_quality {
-                rows.push(disabled(
-                    row("LDAC Quality", "ldac_quality", q.label()),
-                    m.platform.busy.is_none(),
-                ));
-            }
-        }
-        if quality.abr_supported {
-            if let Some(abr) = quality.requested_abr {
-                rows.push(disabled(
-                    row("LDAC Auto Rate", "ldac_abr", on_off(abr)),
-                    m.platform.busy.is_none(),
-                ));
-            }
-        }
-    }
     rows.extend(vec![
-        row("Battery", "battery", battery_summary(m)),
         row("Sleep", "sleep", "Pause and rest the player"),
         row(
             "Storage",
@@ -1102,6 +1133,11 @@ fn battery(m: &AppModel) -> Page {
         ),
         None => page,
     };
+    // Automatic says when it has turned the saver on.
+    let saver = match m.settings.battery_saver {
+        reborn_core::BatterySaver::Automatic if m.battery_saver_active() => "On now",
+        choice => choice.label(),
+    };
     page.fact(
         "Status",
         match b.charging {
@@ -1111,6 +1147,9 @@ fn battery(m: &AppModel) -> Page {
             ChargingState::Unknown => "Checking…",
         },
     )
+    .with_rows(vec![
+        row("Battery Saver", "battery_saver", saver).with_kind(RowKind::Chevron)
+    ])
 }
 
 pub(crate) fn eq_frequency(hz: f32) -> String {
@@ -1417,12 +1456,15 @@ pub fn short_version(version: &str) -> String {
 
 /// Software Update is System's page of that name (`Screen::Update` with this filter).
 pub(crate) const SOFTWARE_UPDATE: &str = "software";
+/// The filter of `Screen::Bluetooth` that is its Sound Quality page.
+pub(crate) const BT_CODECS: &str = "codecs";
 
 /// A settings page that is another page's sub-page (its screen and filter, so a session saved on
 /// it reads in older versions): Customize's pages and pickers, System's Software Update.
 pub(crate) fn sub_page(key: &str) -> Option<(Screen, String)> {
     match key {
         "software_update" => Some((Screen::Update, SOFTWARE_UPDATE.into())),
+        "bt_codecs" => Some((Screen::Bluetooth, BT_CODECS.into())),
         _ => crate::customize::opens(key).map(|filter| (Screen::Customize, filter)),
     }
 }
@@ -1430,13 +1472,19 @@ pub(crate) fn sub_page(key: &str) -> Option<(Screen, String)> {
 /// Settings > System: the player itself (owner, 9.2.10: About & Updates grew Error Reports, the
 /// version and a reset; the clock sat in Display).
 fn system_menu(ui: &Ui, m: &AppModel) -> Page {
-    let mut rows = vec![
-        row("Software Update", "software_update", update_summary(m)).with_kind(RowKind::Chevron),
-        row("Time Zone", "time_zone", crate::time_zone::summary(m)).with_kind(RowKind::Chevron),
-        // #53: a player without Wi-Fi keeps the time set here.
+    let mut rows =
+        vec![row("Software Update", "software_update", update_summary(m))
+            .with_kind(RowKind::Chevron)];
+    // The player's Bluetooth name (#217), when the platform tells it: Settings v2 took it out of
+    // About, where nobody looked for it.
+    if let Some(name) = &ui.bluetooth.name {
+        rows.push(row("Name", "device_name", name));
+    }
+    // #53: a player without Wi-Fi keeps the time set here; the time zone is on its page.
+    rows.push(
         row("Date & Time", "date_time", crate::date_time::summary(ui, m))
             .with_kind(RowKind::Chevron),
-    ];
+    );
     if let Some(reports) = &m.platform.snapshot.reports {
         rows.push(
             row(

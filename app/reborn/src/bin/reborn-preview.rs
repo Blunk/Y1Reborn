@@ -995,9 +995,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
     // Settings
     case!("20-settings", at(Screen::Settings, ""));
-    // Beta 8.18: nine places, the last one in view.
+    // Settings v2: eight places and the line under them, the last one in view.
     case!("20b-settings-last", at(Screen::Settings, ""), |_, m| {
-        m.navigation.focus = 8;
+        m.navigation.focus = 7;
     });
     case!(
         "21-bluetooth-pairing",
@@ -1388,13 +1388,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         };
         m.platform.snapshot.update.can_download = true;
     });
-    // #217: System > About > Name, and the keyboard it opens.
-    case!("33c-about-name", at(Screen::About, ""), |ui, _| {
+    // #217: System > Name (Settings v2: out of About), and the keyboard it opens.
+    case!("33c-about-name", at(Screen::Update, ""), |ui, m| {
         ui.bluetooth.name = Some("Kitchen Y2".into());
+        m.navigation.focus = 1;
     });
-    case!("33d-name-keyboard", at(Screen::About, ""), |ui, m| {
+    case!("33d-name-keyboard", at(Screen::Update, ""), |ui, m| {
         ui.bluetooth.name = Some("Kitchen Y2".into());
-        m.navigation.focus = 0;
+        m.navigation.focus = 1;
         ui.model_action(m, Action::Select);
     });
     case!("33b-error-reports", at(Screen::ErrorReports, ""), |_, m| {
@@ -2055,7 +2056,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             m.settings.battery_saver = reborn_core::BatterySaver::On;
         }
     );
-    // Beta 8.18: Customize (Wrap Around, Home Menu, Album View).
+    // Settings v2: Buttons & Wheel (Customize without a filter).
     case!("51c-customize", at(Screen::Customize, ""));
     case!(
         "51d-customize-everywhere",
@@ -2076,6 +2077,39 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     cases.extend(preview_buttons::cases(at));
     case!("51i-system", at(Screen::Update, ""));
     case!("51j-library", at(Screen::SettingsLibrary, ""));
+    // Settings v2: Battery, Bluetooth's Sound Quality, the path in the title, and what holding
+    // Select on a setting says.
+    case!("51k-battery", at(Screen::Battery, ""));
+    case!(
+        "51l-sound-quality",
+        at(Screen::Bluetooth, "codecs"),
+        |ui, _| {
+            ui.bluetooth.codec_choices = vec![
+                reborn_core::CodecPreference::Sbc,
+                reborn_core::CodecPreference::Aac,
+            ];
+        }
+    );
+    case!("51m-path", at(Screen::Settings, ""), |ui, m| {
+        for key in ["audio", "playback"] {
+            let rows = ui.rows(m, &m.library.tracks.clone());
+            m.navigation.focus = rows.iter().position(|r| r.key == key).unwrap_or_default();
+            ui.model_action(m, Action::Select);
+        }
+    });
+    case!(
+        "51n-more-about",
+        at(Screen::SettingsDisplay, ""),
+        |ui, m| {
+            m.settings.smooth_scrolling = false;
+            let rows = ui.rows(m, &m.library.tracks.clone());
+            m.navigation.focus = rows
+                .iter()
+                .position(|r| r.key == "smooth_scrolling")
+                .unwrap_or_default();
+            ui.model_action(m, Action::ContextMenu);
+        }
+    );
     // The last rows of a long settings page: the list scrolls as Artists does.
     case!("51e-balance-last", at(Screen::Balance, ""), |_, m| {
         m.navigation.focus = 20;

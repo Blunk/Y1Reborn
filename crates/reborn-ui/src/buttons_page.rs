@@ -165,7 +165,7 @@ impl Ui {
         page
     }
 
-    /// Buttons itself: the layout, the three layers, Save or Delete, the hold time.
+    /// Buttons itself: the layout, the three layers, Save or Delete (Hold Time is on Buttons & Wheel).
     fn main_page(&self, m: &AppModel) -> (Vec<Item>, Option<String>) {
         let settings = &m.settings.buttons;
         let layout = self.editing(m);
@@ -195,10 +195,6 @@ impl Ui {
         } else if settings.is_own() {
             rows.push(row("Delete This Layout", "btn_delete", ""));
         }
-        rows.push(
-            row("Hold Time", "customize:buttons:hold", settings.hold.label())
-                .with_kind(RowKind::Chevron),
-        );
         let focused = rows.get(m.navigation.focus).map(|r| r.key.clone());
         let hint = self
             .buttons
@@ -538,7 +534,6 @@ fn main_hint(key: &str) -> Option<&'static str> {
         "btn_save" => "Checks the buttons, then asks you to keep them.",
         "btn_discard" => "Forget the changes not saved.",
         "btn_delete" => "Remove this layout and use Reborn Default.",
-        "customize:buttons:hold" => "How long a press must last to be a hold.",
         "customize:buttons:screen_off" => "With the screen off. Power always wakes the player.",
         k if k.starts_with("customize:buttons:") => {
             "Which button does what. Power always sleeps, wakes and opens the Quick Menu."

@@ -381,6 +381,13 @@ impl Ui {
                 ));
                 Effect::None
             }
+            "more_restore" => {
+                let effect = self.restorable(m)?;
+                self.more_about = None;
+                Self::back(m);
+                self.flash("Back to how it came.");
+                effect
+            }
             "bt_power" => Effect::BluetoothPower,
             "bt_scan" => Effect::BluetoothScan,
             _ => return None,

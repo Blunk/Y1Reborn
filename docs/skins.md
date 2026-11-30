@@ -28,9 +28,9 @@ end lists everything a skin can use.
 2. Make a folder named **`Skins`** on **Internal Storage** or on the **SD card**, if there isn't one yet.
 3. Copy the skin's folder into it, so that its `skin.json` ends up at, for example,
    `Internal Storage/Skins/Ember/skin.json`.
-4. On the player: **Settings → Skin**, then pick it. It applies at once and is remembered.
+4. On the player: **Settings → Display & Skin → Skin**, then pick it. It applies at once and is remembered.
 
-The Skin list is read again every time you open it, so after changing `skin.json` just open **Settings → Skin**
+The Skin list is read again every time you open it, so after changing `skin.json` just open **Settings → Display & Skin → Skin**
 again and pick your skin once more to see the change. A skin with a problem shows greyed out with the reason;
 see [When something goes wrong](#when-something-goes-wrong).
 
@@ -367,7 +367,7 @@ its colours, which is fine.
 
 ## Testing your skin
 
-**On the player:** copy the folder into `Skins`, open **Settings → Skin** and pick it. After each change, copy
+**On the player:** copy the folder into `Skins`, open **Settings → Display & Skin → Skin** and pick it. After each change, copy
 `skin.json` again and pick the skin again. A skin with a mistake is greyed out with the reason.
 
 **On a computer** (for people comfortable with a terminal): Reborn's preview draws every screen in your skin,
@@ -394,7 +394,7 @@ python3 tools/preview/render_previews.py out/preview
 ## When something goes wrong
 
 Reborn checks a skin when you pick it and names the first problem and where it is. The skin is then greyed out in
-**Settings → Skin** and the player keeps its current look. If a chosen skin disappears (the SD card was taken out),
+**Settings → Display & Skin → Skin** and the player keeps its current look. If a chosen skin disappears (the SD card was taken out),
 Reborn uses its own look until the skin is back.
 
 | The message says | What to do |
@@ -543,7 +543,7 @@ record at an angle. Round covers keep their corners in `bg`, so put them on a pl
 
 **Lists glide** when they scroll: the rows slide, and the focused row (highlight and text) lands at once and
 keeps still while they pass. Rows show only whole while they slide, so nothing slides over your title bar. Listeners who prefer
-rows that jump turn **Settings › Customize › Browsing › Smooth Scrolling** off.
+rows that jump turn **Settings › Display & Skin › Smooth Scrolling** off.
 
 ### Text values
 

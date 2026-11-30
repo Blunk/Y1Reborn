@@ -18,8 +18,10 @@ pub fn screen(c: &mut Canvas, ui: &Ui, m: &AppModel, tracks: &[Track], interacti
     match m.screen {
         Screen::Settings => root(c, ui, &page, focus, interactive),
         Screen::Wifi => radio(c, ui, m, &page, focus, interactive, Radio::Wifi),
+        Screen::Bluetooth if m.navigation.filter == pages::BT_CODECS => {
+            group_page(c, ui, m, &page, focus, interactive, 38.)
+        }
         Screen::Bluetooth => radio(c, ui, m, &page, focus, interactive, Radio::Bluetooth),
-        Screen::SettingsAudio => sound(c, ui, m, &page, focus, interactive),
         Screen::Output => output(c, ui, &page, focus, interactive),
         Screen::Equalizer if m.navigation.filter.is_empty() => {
             equalizer(c, ui, m, &page, focus, interactive)
@@ -193,19 +195,37 @@ fn code_page(
 
 // ------------------------------------------------------------------ root
 
+/// The room the root's one-line hint takes at the bottom.
+const ROOT_HINT: f32 = 22.;
+
 fn root(c: &mut Canvas, ui: &Ui, page: &Page, focus: usize, interactive: bool) {
     let _ = ui;
     // Every place fits without scrolling: rows shrink from 44 px as places
     // are added (Beta 7.5: Skin, then Last.fm; Beta 8.18: Customize).
     let rows = page.rows.len().max(1);
-    let row_h = ((HEIGHT - 46.) / rows as f32).floor().min(44.);
+    // Settings v2: one line under the places says what the one in focus holds.
+    let line = page
+        .status
+        .as_deref()
+        .map(|s| text::fit(Face::R11, s, 440.));
+    let room = if line.is_some() { ROOT_HINT } else { 0. };
+    let row_h = ((HEIGHT - 46. - room) / rows as f32).floor().min(44.);
+    if let Some(line) = &line {
+        c.text_center(
+            240.,
+            HEIGHT - 14. + Face::R11.mid_offset(),
+            line,
+            Face::R11,
+            color::DIM,
+        );
+    }
     let tile = |key: &str| match key {
         "bluetooth" => (0x3E82FFFF, Icon::Bluetooth),
         "wifi" => (0x3CBE78FF, Icon::Wifi),
         "audio" => (0xFF6E5AFF, Icon::Speaker),
         "display" => (0xFFBE3CFF, Icon::Sun),
-        "theme" => (0xEE6AB4FF, Icon::Palette),
         "customize" => (0x2EB8C8FF, Icon::Sliders),
+        "battery" => (0x5AC85AFF, Icon::Bolt),
         "library" => (0xFF7A59FF, Icon::Vinyl),
         _ => (0x828CA0FF, Icon::Info),
     };
@@ -601,57 +621,6 @@ fn radio(
 
 // -------------------------------------------------------------- sound etc.
 
-fn sound(c: &mut Canvas, ui: &Ui, m: &AppModel, page: &Page, focus: usize, interactive: bool) {
-    // Rows 0–4 playback and balance, 5 the output card (its page holds the
-    // jack's level and DAC filter). One row taller than the screen: as on
-    // Display, the first row scrolls away once the focus reaches Balance, the
-    // whole page gliding up as a list does (#74: it jumped).
-    let card = page.rows.len().saturating_sub(1);
-    let fits = 38. + card as f32 * 50. + 4. + 38. + 56. + 4. <= HEIGHT;
-    let shift = if !fits && focus + 2 > card { 50. } else { 0. };
-    let page_at = c.draw.len();
-    let bottom = group(
-        c,
-        ui,
-        &page.rows[..card],
-        0,
-        focus,
-        interactive,
-        38. - shift,
-    );
-    components::section_label(c, 28., bottom + 24., "Output");
-    if let Some(row) = page.rows.get(card) {
-        let y = bottom + 38.;
-        if interactive && focus == card {
-            components::focus_row(c, 10., y, WIDTH - 20., 56.);
-        } else {
-            components::card(c, 10., y, WIDTH - 20., 56.);
-        }
-        c.text_mid(28., y + 21., 340., &row.secondary, Face::S15, color::TEXT);
-        let detail = match &m.output {
-            reborn_core::AudioOutput::Wired => pages::jack_summary(m),
-            reborn_core::AudioOutput::Bluetooth(address) => ui
-                .bluetooth
-                .devices
-                .iter()
-                .find(|d| &d.address == address)
-                .and_then(|d| d.codec.clone())
-                .map(|codec| format!("{codec}  ·  Bluetooth"))
-                .unwrap_or_else(|| "Bluetooth".into()),
-        };
-        c.text_mid(28., y + 40., 340., &detail, Face::R11, color::MUTED);
-        components::chevron(c, WIDTH - 22., y + 28.);
-    }
-    c.mark_moving(Moving::Scroll {
-        start: page_at,
-        end: c.draw.len(),
-        top: 38.,
-        bottom: HEIGHT,
-        offset: shift,
-        row_h: 50.,
-    });
-}
-
 /// The Output page: the outputs (current one checked), then the headphone
 /// jack's level and DAC filter. With many Bluetooth outputs the jack group
 /// does not fit under them: once the focus reaches it the outputs scroll
@@ -666,7 +635,7 @@ fn output(c: &mut Canvas, ui: &Ui, page: &Page, focus: usize, interactive: bool)
     };
     if fits || focus >= jack {
         components::section_label(c, 28., top + 14., "Headphone Jack");
-        group(
+        let bottom = group(
             c,
             ui,
             &page.rows[jack..],
@@ -675,6 +644,10 @@ fn output(c: &mut Canvas, ui: &Ui, page: &Page, focus: usize, interactive: bool)
             interactive,
             top + 28.,
         );
+        // The line under the page where the jack group leaves room for it.
+        if bottom + hint_height(page) <= HEIGHT - 4. {
+            hint(c, page);
+        }
     }
 }
 
@@ -882,7 +855,8 @@ fn display(c: &mut Canvas, ui: &Ui, m: &AppModel, page: &Page, focus: usize, int
     if rows == 0 {
         return;
     }
-    let visible = (((HEIGHT - 8. - y) / 50.).floor() as usize).clamp(1, rows);
+    let visible = (((HEIGHT - 8. - hint_height(page) - y) / 50.).floor() as usize).clamp(1, rows);
+    hint(c, page);
     let start = ui.group_window(m, focus.saturating_sub(index), visible, rows);
     let rows_at = c.draw.len();
     let from = index + start;

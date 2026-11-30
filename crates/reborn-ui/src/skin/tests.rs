@@ -536,10 +536,10 @@ fn the_picker_lists_skins_and_selecting_one_asks_for_it() {
         ..Default::default()
     };
     let tracks = library(1);
-    // Beta 7.5: Skin is a place of Settings itself, no longer in Display.
-    let mut m = model(Screen::SettingsDisplay);
+    // Settings v2: Skin is on Display & Skin, no longer a place of Settings itself.
+    let mut m = model(Screen::Settings);
     assert!(!ui.rows(&m, &tracks).iter().any(|r| r.key == "theme"));
-    m.screen = Screen::Settings;
+    m.screen = Screen::SettingsDisplay;
     let rows = ui.rows(&m, &tracks);
     let theme_row = rows
         .iter()

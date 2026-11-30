@@ -22,7 +22,13 @@ pub fn status_bar(c: &mut Canvas, ui: &Ui, m: &AppModel, title: &str, back: bool
     let left = status_cluster(c, ui, m, color::MUTED, true);
     if !title.is_empty() {
         let x = if back { 44. } else { 16. };
-        c.text_mid(x, 18., left - 14. - x, title, Face::S15, color::TEXT);
+        let room = left - 14. - x;
+        // A settings page's place goes first, while it fits beside the icons (Settings v2).
+        let title = match title.split_once(crate::screens::PATH) {
+            Some((_, own)) if text::width(Face::S15, title) > room => own,
+            _ => title,
+        };
+        c.text_mid(x, 18., room, title, Face::S15, color::TEXT);
     }
     let end = c.draw.len();
     c.mark_moving(Moving::StatusBar { start, end });

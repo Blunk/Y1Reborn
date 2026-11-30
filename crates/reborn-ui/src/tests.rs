@@ -138,6 +138,13 @@ fn radio_bluetooth() -> BluetoothView {
     }
 }
 
+/// Bluetooth > Sound Quality (Settings v2: the codec rows left the service menu).
+fn sound_quality() -> AppModel {
+    let mut m = app(Screen::Bluetooth);
+    m.navigation.filter = pages::BT_CODECS.into();
+    m
+}
+
 fn select_key(ui: &mut Ui, m: &mut AppModel, key: &str) -> Effect {
     let tracks = std::mem::take(&mut m.library.tracks);
     let rows = ui.rows(m, &tracks);
@@ -358,9 +365,9 @@ fn pinned_music_lists_stand_after_music_on_home() {
 }
 
 #[test]
-fn home_menu_switches_pin_and_unpin_from_customize() {
+fn home_menu_switches_pin_and_unpin_from_library() {
     let mut ui = radios();
-    let mut m = app(Screen::Customize);
+    let mut m = app(Screen::SettingsLibrary);
     let tracks = m.library.tracks.clone();
     let rows = ui.rows(&m, &tracks);
     m.navigation.focus = rows.iter().position(|r| r.key == "home_menu").unwrap();
@@ -423,7 +430,7 @@ fn home_places_can_be_hidden_but_now_playing_and_settings_stay() {
     let keys =
         |m: &AppModel| -> Vec<String> { ui.rows(m, &tracks).into_iter().map(|r| r.key).collect() };
     let summary = |m: &mut AppModel| {
-        let screen = std::mem::replace(&mut m.screen, Screen::Customize);
+        let screen = std::mem::replace(&mut m.screen, Screen::SettingsLibrary);
         let rows = ui.rows(m, &tracks);
         m.screen = screen;
         rows.into_iter()
@@ -497,7 +504,7 @@ fn back_to_home_after_a_home_menu_change_keeps_the_place_focused() {
         ui.rows(m, &tracks).into_iter().map(|r| r.key).collect()
     };
     select_key(&mut ui, &mut m, "settings");
-    select_key(&mut ui, &mut m, "customize");
+    select_key(&mut ui, &mut m, "library");
     select_key(&mut ui, &mut m, "home_menu");
     // Hide Radio, pin Albums and Songs: Settings moves from 5 to 6.
     for (key, effect) in [
@@ -1239,7 +1246,7 @@ fn album_back_returns_to_the_same_album_offset_and_focus() {
 fn every_interactive_screen_draws_exactly_one_focus() {
     let ui = radios();
     // Storage holds rows only with a cable in or its setup waiting (9.2.10).
-    let static_pages = [Screen::TrackInfo, Screen::Battery, Screen::Storage];
+    let static_pages = [Screen::TrackInfo, Screen::Storage];
     for screen in NORMAL_SCREENS.into_iter().chain([
         Screen::Maintenance,
         Screen::Diagnostics,
@@ -1431,8 +1438,8 @@ fn time_zone_opens_at_the_chosen_zone_and_the_status_bar_shows_its_time() {
     let mut ui = radios();
     // 2026-10-12 09:41 UTC.
     ui.clock_fixed = Some(1_791_798_060);
-    // Settings > System (9.2.10: the clock left Display).
-    let mut m = app(Screen::Update);
+    // System > Date & Time (Settings v2: the time zone is part of the clock).
+    let mut m = app(Screen::DateTime);
     let row = |ui: &Ui, m: &AppModel| {
         ui.rows(m, &m.library.tracks)
             .into_iter()
@@ -1482,7 +1489,7 @@ fn time_zone_opens_at_the_chosen_zone_and_the_status_bar_shows_its_time() {
     assert_eq!(m.screen, Screen::TimeZone);
     assert!(m.navigation.filter.is_empty(), "back to the countries");
     ui.model_action(&mut m, Action::Back);
-    assert_eq!(m.screen, Screen::Update);
+    assert_eq!(m.screen, Screen::DateTime);
 }
 
 #[test]
@@ -1535,7 +1542,8 @@ fn date_and_time_are_set_by_hand_from_system() {
         .into_iter()
         .map(|r| r.secondary)
         .collect();
-    assert_eq!(values, ["2026", "October", "12", "14:40", ""]);
+    // Settings v2: the time zone is the page's first row.
+    assert_eq!(values, ["Berlin", "2026", "October", "12", "14:40", ""]);
     // Busy with another task: nothing is sent.
     m.platform.busy = Some(PlatformTask::Refresh);
     assert_eq!(select_key(&mut ui, &mut m, "date_set"), Effect::None);
@@ -1603,7 +1611,6 @@ fn headphone_level_and_dac_filter_pickers_show_and_set_the_choice() {
     let mut m = app(Screen::SettingsAudio);
     let rows = ui.rows(&m, &m.library.tracks);
     assert_eq!(rows.len(), 5);
-    assert_eq!(pages::jack_summary(&m), "Level Low · Filter Fast");
     assert_eq!(select_key(&mut ui, &mut m, "output_page"), Effect::None);
     assert_eq!(m.screen, Screen::Output);
     let rows = ui.rows(&m, &m.library.tracks);
@@ -1768,9 +1775,11 @@ fn wheel_one_detent_is_one_step_outside_long_library_lists() {
 }
 
 #[test]
-fn settings_has_eight_places_and_customize_three_pages_with_pickers() {
-    // Owner, 9.2.10: Customize was nine loose settings; now Home Menu, Browsing and Wheel &
-    // Buttons, a picker for three or more choices, and a line on the setting in focus.
+fn settings_has_eight_places_and_each_setting_has_one_home() {
+    // Settings v2 (docs/ui/REBORN-SETTINGS-V2-PLAN.md): Customize is gone; the buttons and the
+    // wheel are a place, the look sits with the screen, Battery is a place, and Home Menu and
+    // Browsing are part of Library. Three or more choices open a picker; a line under every
+    // page says what the setting in focus does.
     let mut ui = radios();
     let mut m = app(Screen::Settings);
     let tracks = m.library.tracks.clone();
@@ -1788,16 +1797,16 @@ fn settings_has_eight_places_and_customize_three_pages_with_pickers() {
     };
     let hint = |ui: &Ui, m: &AppModel| pages::page(ui, m, &tracks).status.unwrap_or_default();
     assert_eq!(
-        keys(&ui, &m),
+        labels(&ui, &m),
         [
-            "bluetooth",
-            "wifi",
-            "audio",
-            "display",
-            "theme",
-            "customize",
-            "library",
-            "update"
+            "Bluetooth",
+            "Wi-Fi",
+            "Sound",
+            "Display & Skin",
+            "Buttons & Wheel",
+            "Library",
+            "Battery",
+            "System"
         ]
     );
     m.navigation.focus = 7;
@@ -1806,13 +1815,28 @@ fn settings_has_eight_places_and_customize_three_pages_with_pickers() {
         text.contains("Bluetooth") && text.contains("System"),
         "all on one screen: {text}"
     );
-    select_key(&mut ui, &mut m, "customize");
+    assert!(
+        text.contains("Updates, the player's name"),
+        "the line: {text}"
+    );
+
+    // Display & Skin: the screen and its look.
+    select_key(&mut ui, &mut m, "display");
     assert_eq!(
         keys(&ui, &m),
-        ["home_menu", "customize:browsing", "customize:buttons"]
+        ["brightness", "screen_timeout", "theme", "smooth_scrolling"]
+    );
+    m.navigation.focus = 3;
+    assert!(hint(&ui, &m).starts_with("Lists glide"));
+    ui.model_action(&mut m, Action::Back);
+
+    // Library: Home Menu and Browsing first.
+    select_key(&mut ui, &mut m, "library");
+    assert_eq!(
+        keys(&ui, &m)[..2],
+        ["home_menu".to_owned(), "customize:browsing".to_owned()]
     );
     assert!(hint(&ui, &m).starts_with("Which places Home shows"));
-
     select_key(&mut ui, &mut m, "customize:browsing");
     assert_eq!(
         (m.screen, m.navigation.filter.as_str()),
@@ -1825,11 +1849,14 @@ fn settings_has_eight_places_and_customize_three_pages_with_pickers() {
             "Sort Albums",
             "Artist's Albums",
             "Artists List",
-            "Lists Wrap Around",
-            "Smooth Scrolling",
             "Audiobook Series",
             "FM Radio"
         ]
+    );
+    assert_eq!(
+        crate::screens::screen_title(&m),
+        "Library › Browsing",
+        "where it is"
     );
     assert_eq!(row(&ui, &m, "album_view").kind, RowKind::Toggle(true));
     assert_eq!(
@@ -1847,45 +1874,27 @@ fn settings_has_eight_places_and_customize_three_pages_with_pickers() {
         select_key(&mut ui, &mut m, "artists_list"),
         Effect::SetArtistsList(reborn_core::ArtistsList::AlbumArtists)
     );
-    // Three choices: a picker that opens on the current one and explains it.
-    assert_eq!(row(&ui, &m, "choose:wrap_around").secondary, "Menus Only");
-    select_key(&mut ui, &mut m, "choose:wrap_around");
-    assert_eq!(m.navigation.filter, "choose:wrap_around");
-    assert_eq!(m.navigation.focus, 1);
-    assert_eq!(labels(&ui, &m), ["Off", "Menus Only", "Everywhere"]);
-    assert_eq!(row(&ui, &m, "set:wrap_around:1").kind, RowKind::Check(true));
-    assert!(hint(&ui, &m).contains("library stops at its ends"));
-    assert_eq!(
-        select_key(&mut ui, &mut m, "set:wrap_around:2"),
-        Effect::SetWrapAround(WrapAround::Everywhere)
-    );
-    let drawn = drawn_text(&ui.draw(&m, &tracks, false));
-    assert!(drawn.contains("Lists Wrap Around"), "its title: {drawn}");
     ui.model_action(&mut m, Action::Back);
-    assert_eq!(m.navigation.filter, "browsing");
-    ui.model_action(&mut m, Action::Back);
+    assert_eq!(m.screen, Screen::SettingsLibrary);
     assert_eq!(
-        (m.screen, m.navigation.filter.as_str()),
-        (Screen::Customize, "")
+        m.navigation.focus, 1,
+        "Back returns to the row it came from"
     );
+    ui.model_action(&mut m, Action::Back);
 
-    select_key(&mut ui, &mut m, "customize:buttons");
+    // Buttons & Wheel: how the player answers your hands.
+    select_key(&mut ui, &mut m, "customize");
     assert_eq!(
         labels(&ui, &m),
         [
-            "Layout",
-            "In Menus",
-            "On Now Playing",
-            "Screen Off",
+            "Buttons",
             "Hold Time",
             "Wheel Click",
-            "Haptics"
+            "Haptics",
+            "Lists Wrap Around"
         ]
     );
-    assert_eq!(
-        row(&ui, &m, "customize:buttons:layouts").secondary,
-        "Reborn Default"
-    );
+    assert_eq!(crate::screens::screen_title(&m), "Buttons & Wheel");
     // #67, #77: a switch, Off by default.
     assert_eq!(row(&ui, &m, "wheel_click").kind, RowKind::Toggle(false));
     assert_eq!(
@@ -1899,9 +1908,65 @@ fn settings_has_eight_places_and_customize_three_pages_with_pickers() {
         select_key(&mut ui, &mut m, "set:haptics:1"),
         Effect::SetHaptics(reborn_core::Haptics::Light)
     );
+    ui.model_action(&mut m, Action::Back);
+    // Three choices: a picker that opens on the current one and explains it.
+    assert_eq!(row(&ui, &m, "choose:wrap_around").secondary, "Menus Only");
+    select_key(&mut ui, &mut m, "choose:wrap_around");
+    assert_eq!(m.navigation.filter, "choose:wrap_around");
+    assert_eq!(m.navigation.focus, 1);
+    assert_eq!(labels(&ui, &m), ["Off", "Menus Only", "Everywhere"]);
+    assert_eq!(row(&ui, &m, "set:wrap_around:1").kind, RowKind::Check(true));
+    assert!(hint(&ui, &m).contains("library stops at its ends"));
+    assert_eq!(
+        select_key(&mut ui, &mut m, "set:wrap_around:2"),
+        Effect::SetWrapAround(WrapAround::Everywhere)
+    );
+    assert_eq!(
+        crate::screens::screen_title(&m),
+        "Buttons & Wheel › Lists Wrap Around"
+    );
+    // Beside the status icons the path doesn't fit: the title stays.
+    let drawn = drawn_text(&ui.draw(&m, &tracks, false));
+    assert!(drawn.contains("Lists Wrap Around"), "its title: {drawn}");
+    ui.model_action(&mut m, Action::Back);
+    assert_eq!(
+        (m.screen, m.navigation.filter.as_str()),
+        (Screen::Customize, "")
+    );
+    select_key(&mut ui, &mut m, "customize:buttons");
+    assert_eq!(
+        labels(&ui, &m),
+        ["Layout", "In Menus", "On Now Playing", "Screen Off"]
+    );
+    assert_eq!(
+        row(&ui, &m, "customize:buttons:layouts").secondary,
+        "Reborn Default"
+    );
     // A session saved on the older Wheel & Buttons page opens Buttons.
     m.navigation.filter = "wheel".into();
     assert_eq!(labels(&ui, &m)[0], "Layout");
+
+    // Battery: the charge and Battery Saver.
+    let mut m = app(Screen::Settings);
+    select_key(&mut ui, &mut m, "battery");
+    assert_eq!(keys(&ui, &m), ["battery_saver"]);
+    select_key(&mut ui, &mut m, "battery_saver");
+    assert_eq!(crate::screens::screen_title(&m), "Battery › Battery Saver");
+
+    // System: the player's name is here, the time zone is part of Date & Time.
+    let mut m = app(Screen::Settings);
+    ui.bluetooth.name = Some("Car Player".into());
+    select_key(&mut ui, &mut m, "update");
+    assert_eq!(
+        keys(&ui, &m),
+        [
+            "software_update",
+            "device_name",
+            "date_time",
+            "maintenance",
+            "about"
+        ]
+    );
 }
 
 fn labels(ui: &Ui, m: &AppModel) -> Vec<String> {
@@ -2377,15 +2442,18 @@ fn other_network_joins_a_hidden_network_by_its_name() {
 }
 
 #[test]
-fn about_names_the_player_and_renames_it_with_the_keyboard() {
-    // #217: two players in one car both showed as "Y2Linux".
+fn system_names_the_player_and_renames_it_with_the_keyboard() {
+    // #217: two players in one car both showed as "Y2Linux". Settings v2: on System itself.
     use crate::keyboard::Purpose;
     let mut ui = radios();
-    let mut m = app(Screen::About);
+    let mut m = app(Screen::Update);
     // A platform that does not tell the name (older than renaming) shows no row.
-    assert_eq!(labels(&ui, &m), ["Version", "Licenses"]);
+    assert!(!labels(&ui, &m).iter().any(|l| l == "Name"));
     ui.bluetooth.name = Some("Y2Linux".into());
-    assert_eq!(labels(&ui, &m), ["Name", "Version", "Licenses"]);
+    assert_eq!(
+        labels(&ui, &m)[..2],
+        ["Software Update".to_owned(), "Name".to_owned()]
+    );
     assert_eq!(row(&ui, &m, "device_name").secondary, "Y2Linux");
     select_key(&mut ui, &mut m, "device_name");
     let k = ui.keyboard.as_ref().expect("the keyboard opens");
@@ -2413,7 +2481,7 @@ fn about_names_the_player_and_renames_it_with_the_keyboard() {
 fn a_name_too_long_for_the_radio_daemon_stays_on_the_keyboard() {
     let mut ui = radios();
     ui.bluetooth.name = Some("Y2Linux".into());
-    let mut m = app(Screen::About);
+    let mut m = app(Screen::Update);
     select_key(&mut ui, &mut m, "device_name");
     // Typed keys stop at 32 bytes; text set another way is still checked on Done.
     ui.keyboard.as_mut().unwrap().text = "é".repeat(17);
@@ -3367,7 +3435,7 @@ fn diagnostic_export_is_distinct_from_private_backup_and_soc_is_labelled() {
 fn ldac_controls_need_real_runtime_support_and_preference_is_not_actual() {
     use reborn_core::platform::{BluetoothQuality, LdacQuality};
     let mut ui = radios();
-    let mut m = app(Screen::SettingsSystem);
+    let mut m = sound_quality();
     m.settings.codec_preference = CodecPreference::Ldac;
     ui.bluetooth.codec_choices = vec![CodecPreference::Sbc, CodecPreference::Ldac];
     assert!(!ui
@@ -3404,7 +3472,7 @@ fn ldac_controls_need_real_runtime_support_and_preference_is_not_actual() {
 fn aac_headphones_get_quality_and_auto_rate_rows() {
     use reborn_core::platform::{AacQuality, BluetoothQuality};
     let mut ui = radios();
-    let mut m = app(Screen::SettingsSystem);
+    let mut m = sound_quality();
     ui.bluetooth.codec_choices = vec![CodecPreference::Sbc, CodecPreference::Aac];
     // No rows until the platform reports AAC settings.
     assert!(!ui
@@ -3437,7 +3505,7 @@ fn aac_headphones_get_quality_and_auto_rate_rows() {
 fn sbc_only_peer_gets_auto_rate_and_no_quality_row() {
     use reborn_core::platform::BluetoothQuality;
     let mut ui = radios();
-    let mut m = app(Screen::SettingsSystem);
+    let mut m = sound_quality();
     ui.bluetooth.codec_choices.clear();
     ui.bluetooth.sbc_quality_available = true;
     m.platform.snapshot.bluetooth_quality = BluetoothQuality::default();
@@ -4670,14 +4738,21 @@ fn wifi_share_is_a_page_of_library_that_stops_with_back() {
     };
     assert_eq!(
         keys(&ui, &m),
-        ["scan_library", "storage", "wifi_share", "lastfm"]
+        [
+            "home_menu",
+            "customize:browsing",
+            "scan_library",
+            "storage",
+            "wifi_share",
+            "lastfm"
+        ]
     );
     assert_eq!(select_key(&mut ui, &mut m, "wifi_share"), Effect::None);
     assert_eq!(
         (m.screen, m.navigation.filter.as_str()),
         (Screen::SettingsLibrary, crate::SHARE)
     );
-    assert_eq!(crate::screens::screen_title(&m), "Wi-Fi Share");
+    assert_eq!(crate::screens::screen_title(&m), "Library › Wi-Fi Share");
     // Without Wi-Fi the page leads there; with it, it waits for the server, then shows the address.
     ui.wifi.status = WifiStatus::Disconnected;
     assert_eq!(keys(&ui, &m), ["radio_wifi"]);
@@ -5885,8 +5960,8 @@ fn lastfm_settings_follow_the_account_and_the_sign_in() {
     assert_eq!(row(&ui, &m).secondary, "Off");
     m.settings.scrobble_log = true;
     assert_eq!(row(&ui, &m).secondary, "Log file");
-    // Library: Scan for Music, Storage, Wi-Fi Share and Last.fm.
-    assert_eq!(ui.rows(&m, &m.library.tracks).len(), 4);
+    // Library: Home Menu, Browsing, Scan for Music, Storage, Wi-Fi Share and Last.fm.
+    assert_eq!(ui.rows(&m, &m.library.tracks).len(), 6);
     assert_eq!(select_key(&mut ui, &mut m, "lastfm"), Effect::None);
     assert_eq!(m.screen, Screen::LastFm);
     // A build without the app key: the log still works.
@@ -6315,7 +6390,10 @@ fn without_an_uploader_reports_are_saved_to_the_chosen_storage() {
         .map(|r| r.label)
         .collect();
     assert_eq!(labels, ["Internal Storage", "SD Card"]);
-    assert_eq!(crate::screens::screen_title(&m), "Save Report");
+    assert_eq!(
+        crate::screens::screen_title(&m),
+        "Error Reports › Save Report"
+    );
     assert_eq!(
         select_key(&mut ui, &mut m, "report_dest:sd"),
         Effect::Platform(PlatformTask::ReportSave(ReportDestination::Sd))
@@ -8771,10 +8849,10 @@ fn library_settings_say_which_audio_the_scan_left_out() {
     use reborn_core::ScanSummary;
     let ui = radios();
     let mut m = app(Screen::SettingsLibrary);
-    // Nothing left out (or no scan yet): no line.
+    // Nothing left out (or no scan yet): the line says what the row in focus does.
     assert_eq!(
         crate::pages::page(&ui, &m, &m.library.tracks.clone()).status,
-        None
+        crate::settings_help::hint("home_menu").map(str::to_owned)
     );
     m.library.last_scan = Some(ScanSummary {
         discovered: 89,
@@ -8790,7 +8868,7 @@ fn library_settings_say_which_audio_the_scan_left_out() {
     m.library.scanning = true;
     assert_eq!(
         crate::pages::page(&ui, &m, &m.library.tracks.clone()).status,
-        None
+        crate::settings_help::hint("home_menu").map(str::to_owned)
     );
     // One file, and more than three types.
     let one = [("mpc".to_owned(), 1)].into();
@@ -9044,24 +9122,22 @@ fn a_song_opened_again_after_a_seek_keeps_its_quality_tag() {
 }
 
 #[test]
-fn battery_saver_is_a_picker_of_display() {
+fn battery_saver_is_a_picker_of_battery() {
+    // Settings v2: Battery Saver lives on Battery (the picker keeps its Display filter, so a
+    // session saved there reads in older versions).
     let mut ui = radios();
-    let mut m = app(Screen::SettingsDisplay);
-    m.platform.brightness_available = true;
+    let mut m = app(Screen::Battery);
     let keys = |ui: &Ui, m: &AppModel| -> Vec<String> {
         let rows = ui.rows(m, &m.library.tracks);
         rows.into_iter().map(|r| r.key).collect()
     };
-    assert_eq!(
-        keys(&ui, &m),
-        ["brightness", "screen_timeout", "battery_saver"]
-    );
+    assert_eq!(keys(&ui, &m), ["battery_saver"]);
     assert_eq!(select_key(&mut ui, &mut m, "battery_saver"), Effect::None);
     assert_eq!(
         (m.screen, m.navigation.filter.as_str()),
         (Screen::SettingsDisplay, crate::BATTERY_SAVER)
     );
-    assert_eq!(crate::screens::screen_title(&m), "Battery Saver");
+    assert_eq!(crate::screens::screen_title(&m), "Battery › Battery Saver");
     assert_eq!(
         keys(&ui, &m),
         ["saver_set:off", "saver_set:automatic", "saver_set:on"]
@@ -9070,11 +9146,12 @@ fn battery_saver_is_a_picker_of_display() {
         select_key(&mut ui, &mut m, "saver_set:on"),
         Effect::SetBatterySaver(reborn_core::BatterySaver::On)
     );
-    // At 15 % that has turned itself on says so on Display.
+    // At 15 % that has turned itself on says so on Battery.
+    m.screen = Screen::Battery;
     m.navigation.filter.clear();
     m.platform.battery.percent = Some(12);
     m.platform.battery.charging = reborn_core::platform::ChargingState::OnBattery;
     m.platform.battery.cable = false;
     let page = crate::pages::page(&ui, &m, &m.library.tracks.clone());
-    assert_eq!(page.rows[2].secondary, "On now");
+    assert_eq!(page.rows[0].secondary, "On now");
 }

@@ -711,31 +711,95 @@ pub(crate) fn context_song(ui: &Ui, m: &AppModel, tracks: &[Track]) -> (Option<S
     }
 }
 
-/// The screen's title in the status bar.
+/// The screen's title in the status bar: below a settings place, the page it was opened from
+/// and its own ("Sound › Output", Settings v2). The status bar leaves the first part out where
+/// both do not fit beside its icons (`components::status_bar`).
 pub fn screen_title(m: &AppModel) -> String {
-    match m.screen {
+    // What a setting does (hold Select on it): the page it is on.
+    if m.screen == Screen::ValueDetail {
+        if let Some(f) = m
+            .navigation
+            .history
+            .last()
+            .filter(|f| in_settings(f.screen))
+        {
+            return title_for(m, f.screen, &f.filter);
+        }
+    }
+    let title = title_for(m, m.screen, &m.navigation.filter);
+    let parent = m
+        .navigation
+        .history
+        .last()
+        .filter(|f| in_settings(m.screen) && in_settings(f.screen) && f.screen != Screen::Settings)
+        .map(|f| title_for(m, f.screen, &f.filter));
+    match parent {
+        Some(parent) if parent != title => format!("{parent}{PATH}{title}"),
+        _ => title,
+    }
+}
+
+/// Between a settings page's place and its title.
+pub(crate) const PATH: &str = " › ";
+
+/// The pages reached from Settings, which show where they were opened from.
+fn in_settings(screen: Screen) -> bool {
+    matches!(
+        screen,
+        Screen::Wifi
+            | Screen::Bluetooth
+            | Screen::SettingsAudio
+            | Screen::Equalizer
+            | Screen::SettingsPlayback
+            | Screen::Crossfade
+            | Screen::Balance
+            | Screen::Output
+            | Screen::HeadphoneLevel
+            | Screen::DacFilter
+            | Screen::SettingsDisplay
+            | Screen::ScreenTimeout
+            | Screen::Theme
+            | Screen::Battery
+            | Screen::Customize
+            | Screen::SettingsLibrary
+            | Screen::HomeMenu
+            | Screen::Storage
+            | Screen::LastFm
+            | Screen::Update
+            | Screen::TimeZone
+            | Screen::DateTime
+            | Screen::ErrorReports
+            | Screen::Maintenance
+            | Screen::About
+            | Screen::Settings
+    )
+}
+
+/// The title of `screen` with the navigation filter `filter`.
+fn title_for(m: &AppModel, screen: Screen, filter: &str) -> String {
+    match screen {
         Screen::Home => String::new(),
         Screen::Music => "Music".into(),
-        Screen::Albums => match m.navigation.filter.strip_prefix("genre:") {
+        Screen::Albums => match filter.strip_prefix("genre:") {
             Some("") => "No Genre".into(),
             Some(genre) => genre.into(),
             None => "Albums".into(),
         },
         Screen::Genres => "Genres".into(),
         Screen::Artists => "Artists".into(),
-        Screen::Tracks => crate::play_options::list_title(&m.navigation.filter)
+        Screen::Tracks => crate::play_options::list_title(filter)
             .unwrap_or("Songs")
             .into(),
         // One section alone (See All): its name.
-        Screen::Search => crate::catalog::search_parts(&m.navigation.filter)
+        Screen::Search => crate::catalog::search_parts(filter)
             .1
             .map_or("Search", crate::catalog::Section::name)
             .into(),
         Screen::Folders => {
-            if m.navigation.filter.is_empty() {
+            if filter.is_empty() {
                 "Folders".into()
             } else {
-                crate::folder_name(m, m.navigation.filter.trim_start_matches("folder:"))
+                crate::folder_name(m, filter.trim_start_matches("folder:"))
             }
         }
         Screen::Album => "Album".into(),
@@ -747,19 +811,18 @@ pub fn screen_title(m: &AppModel) -> String {
         Screen::TrackInfo => "Song Info".into(),
         Screen::Settings => "Settings".into(),
         Screen::Wifi => "Wi-Fi".into(),
-        Screen::Radio if m.navigation.filter == crate::RADIO_INTERNET => "Internet Radio".into(),
+        Screen::Radio if filter == crate::RADIO_INTERNET => "Internet Radio".into(),
         Screen::Radio => "Radio".into(),
-        Screen::RadioStations | Screen::RadioCategories if !m.navigation.filter.is_empty() => {
-            m.navigation.filter.clone()
-        }
+        Screen::RadioStations | Screen::RadioCategories if !filter.is_empty() => filter.to_owned(),
         Screen::RadioStations => "Stations".into(),
         Screen::RadioCategories => "Radio".into(),
         Screen::RadioInfo => "Station Info".into(),
         Screen::Playlists => "Playlists".into(),
-        Screen::Playlist => std::path::Path::new(&m.navigation.filter)
+        Screen::Playlist => std::path::Path::new(filter)
             .file_stem()
             .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or_else(|| "Playlist".into()),
+        Screen::Bluetooth if filter == crate::pages::BT_CODECS => "Sound Quality".into(),
         Screen::Bluetooth => "Bluetooth".into(),
         Screen::PcTransfer => "Computer".into(),
         Screen::SettingsAudio => "Sound".into(),
@@ -776,20 +839,22 @@ pub fn screen_title(m: &AppModel) -> String {
         Screen::Output => "Output".into(),
         Screen::HeadphoneLevel => "Headphone Level".into(),
         Screen::DacFilter => "DAC Filter".into(),
-        Screen::ErrorReports if m.navigation.filter == "save" => "Save Report".into(),
+        Screen::ErrorReports if filter == "save" => "Save Report".into(),
         Screen::ErrorReports => "Error Reports".into(),
         Screen::Theme => "Skin".into(),
-        Screen::TimeZone => crate::time_zone::title(m).unwrap_or("Time Zone").into(),
+        // A country page names its country; as the page before another it is "Time Zone".
+        Screen::TimeZone if filter == m.navigation.filter.as_str() => {
+            crate::time_zone::title(m).unwrap_or("Time Zone").into()
+        }
+        Screen::TimeZone => "Time Zone".into(),
         Screen::DateTime => "Date & Time".into(),
         Screen::HomeMenu => "Home Menu".into(),
-        Screen::SettingsLibrary if m.navigation.filter == crate::SHARE => "Wi-Fi Share".into(),
+        Screen::SettingsLibrary if filter == crate::SHARE => "Wi-Fi Share".into(),
         Screen::SettingsLibrary => "Library".into(),
-        Screen::SettingsDisplay if m.navigation.filter == crate::BATTERY_SAVER => {
-            "Battery Saver".into()
-        }
-        Screen::SettingsDisplay => "Display".into(),
-        Screen::Customize => crate::customize::title(&m.navigation.filter),
-        Screen::Audiobooks => crate::views_books::parse_series(&m.navigation.filter)
+        Screen::SettingsDisplay if filter == crate::BATTERY_SAVER => "Battery Saver".into(),
+        Screen::SettingsDisplay => "Display & Skin".into(),
+        Screen::Customize => crate::customize::title(filter),
+        Screen::Audiobooks => crate::views_books::parse_series(filter)
             .map_or("Audiobooks", |(_, name)| name)
             .into(),
         Screen::Videos => "Videos".into(),
@@ -798,14 +863,12 @@ pub fn screen_title(m: &AppModel) -> String {
         Screen::Battery => "Battery".into(),
         Screen::Sleep => "Sleep".into(),
         Screen::Storage => "Storage".into(),
-        Screen::Update if m.navigation.filter == crate::pages::SOFTWARE_UPDATE => {
-            "Software Update".into()
-        }
+        Screen::Update if filter == crate::pages::SOFTWARE_UPDATE => "Software Update".into(),
         Screen::Update => "System".into(),
         Screen::About => "About".into(),
         Screen::Maintenance => "Reset & Maintenance".into(),
         Screen::Diagnostics => "Diagnostics".into(),
-        Screen::DiagnosticSection => crate::diagnostics::title(&m.navigation.filter).into(),
+        Screen::DiagnosticSection => crate::diagnostics::title(filter).into(),
         Screen::ValueDetail | Screen::TextEntry | Screen::Pairing => "Reborn".into(),
     }
 }
