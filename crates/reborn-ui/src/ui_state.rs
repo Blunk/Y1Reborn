@@ -423,6 +423,13 @@ impl Ui {
             self.alert = Some(Alert::BatteryLow);
             self.alert_focus = 0;
         }
+        let percent = m.platform.battery.percent;
+        let dropped = matches!((percent, self.battery_seen), (Some(now), Some(was)) if now < was);
+        self.battery_seen = percent;
+        let flashed = dropped && level == 2 && self.battery_acked >= 2;
+        if flashed {
+            self.flash(battery_low(m));
+        }
         if let Some((path, name, operation, since)) = self.bt_busy.clone() {
             let connected = self
                 .bluetooth
@@ -465,6 +472,18 @@ impl Ui {
             )
             || self.spinning
             || ticked
+            || flashed
+    }
+
+    /// The banner that stays while the battery is critical (Y2Reborn #238): until the critical
+    /// alert is dismissed, and while the player shuts down. Afterwards each lower percentage
+    /// shows the same words briefly, so the banner no longer hides what is under it.
+    pub(crate) fn battery_banner(&self, m: &AppModel) -> Option<String> {
+        match m.platform.battery.level {
+            LowBattery::ShuttingDown => Some(battery_low(m)),
+            LowBattery::Critical if self.battery_acked < 2 => Some(battery_low(m)),
+            _ => None,
+        }
     }
 
     /// The status-bar clock in the chosen zone, once the system time is set.
@@ -668,4 +687,13 @@ impl Ui {
     pub fn take_wanted_thumbs(&self) -> Vec<(u64, usize)> {
         std::mem::take(&mut self.wanted.borrow_mut())
     }
+}
+
+/// "Battery low · 8%", or without a reading "Battery Low".
+fn battery_low(m: &AppModel) -> String {
+    m.platform
+        .battery
+        .percent
+        .map(|p| format!("Battery low · {p}%"))
+        .unwrap_or_else(|| "Battery Low".into())
 }

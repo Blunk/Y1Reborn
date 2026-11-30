@@ -3892,6 +3892,34 @@ fn low_battery_raises_one_dialog_per_level_and_ok_acknowledges_it() {
     assert_eq!(ui.alert, Some(Alert::BatteryLow), "recharged and low again");
 }
 
+/// Y2Reborn #238: the critical banner stays only until its alert is dismissed (and while the
+/// player shuts down); afterwards each lower percentage shows it briefly, so it no longer hides
+/// the song's progress from 10 % down to 5 %.
+#[test]
+fn the_critical_battery_banner_leaves_once_its_alert_is_dismissed() {
+    let mut ui = radios();
+    let mut m = app(Screen::Home);
+    m.platform.battery.percent = Some(9);
+    m.platform.battery.level = LowBattery::Critical;
+    ui.observe(&m);
+    assert_eq!(ui.alert, Some(Alert::BatteryLow));
+    assert_eq!(ui.battery_banner(&m).as_deref(), Some("Battery low · 9%"));
+    ui.model_action(&mut m, Action::Select);
+    assert_eq!(ui.battery_banner(&m), None, "dismissed: the banner goes");
+    ui.observe(&m);
+    assert!(ui.notice.is_empty(), "nothing new at the same percentage");
+    m.platform.battery.percent = Some(8);
+    assert!(ui.observe(&m), "a lower percentage redraws");
+    assert_eq!(ui.notice, "Battery low · 8%", "and shows briefly");
+    assert!(ui.notice_until.is_some());
+    m.platform.battery.level = LowBattery::ShuttingDown;
+    assert_eq!(
+        ui.battery_banner(&m).as_deref(),
+        Some("Battery low · 8%"),
+        "shutting down: it stays"
+    );
+}
+
 #[test]
 fn bluetooth_pairing_shows_progress_and_a_failure_offers_try_again() {
     let mut ui = radios();

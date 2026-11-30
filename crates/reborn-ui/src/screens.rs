@@ -10,7 +10,7 @@ use crate::{
     theme::{color, HEIGHT, WIDTH},
     views_library, views_playing, views_quick, views_settings, views_system, Alert, Item, Ui,
 };
-use reborn_core::{platform::LowBattery, AppModel, Modal, Screen, Track};
+use reborn_core::{AppModel, Modal, Screen, Track};
 use reborn_graphics::Quad;
 
 /// Rows visible in one window for a screen's list area.
@@ -500,18 +500,8 @@ fn skinned_overlays(
         }
     }
     // Toasts.
-    let toast = if matches!(
-        m.platform.battery.level,
-        LowBattery::Critical | LowBattery::ShuttingDown
-    ) {
-        Some((
-            m.platform
-                .battery
-                .percent
-                .map(|p| format!("Battery low · {p}%"))
-                .unwrap_or_else(|| "Battery Low".into()),
-            true,
-        ))
+    let toast = if let Some(banner) = ui.battery_banner(m) {
+        Some((banner, true))
     } else if !ui.notice.is_empty()
         && ui
             .notice_until
@@ -602,17 +592,8 @@ fn overlays(c: &mut Canvas, ui: &Ui, m: &AppModel, tracks: &[Track]) {
     } else {
         ui.draw_folding(c);
     }
-    if matches!(
-        m.platform.battery.level,
-        LowBattery::Critical | LowBattery::ShuttingDown
-    ) {
-        let percent = m
-            .platform
-            .battery
-            .percent
-            .map(|p| format!("Battery low · {p}%"))
-            .unwrap_or_else(|| "Battery Low".into());
-        components::toast(c, &percent, Tone::Error);
+    if let Some(banner) = ui.battery_banner(m) {
+        components::toast(c, &banner, Tone::Error);
     } else if !ui.notice.is_empty()
         && ui
             .notice_until
@@ -634,9 +615,16 @@ fn overlays(c: &mut Canvas, ui: &Ui, m: &AppModel, tracks: &[Track]) {
 
 fn is_problem(message: &str) -> bool {
     let lower = message.to_lowercase();
-    ["can't", "couldn't", "failed", "no audio", "error"]
-        .iter()
-        .any(|w| lower.contains(w))
+    [
+        "can't",
+        "couldn't",
+        "failed",
+        "no audio",
+        "error",
+        "battery low",
+    ]
+    .iter()
+    .any(|w| lower.contains(w))
 }
 
 fn modal(c: &mut Canvas, ui: &Ui, m: &AppModel, tracks: &[Track]) {

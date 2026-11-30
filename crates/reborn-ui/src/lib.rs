@@ -597,6 +597,9 @@ pub struct Ui {
     /// the new song in and pulses the button (Beta 7.2).
     np_seen: std::cell::Cell<Option<(i64, bool)>>,
     battery_acked: u8,
+    /// The battery percentage last seen: once the critical alert is dismissed, each step down
+    /// shows "Battery low" briefly instead of a banner that never leaves (Y2Reborn #238).
+    battery_seen: Option<u8>,
     /// Something on screen sweeps with time (a spinner), so keep redrawing.
     spinning: bool,
     /// The update's download or check is on screen (Beta 7.6): its bar,
