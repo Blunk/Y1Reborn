@@ -32,8 +32,12 @@ ASCII = [c for c in range(32, 127)]
 LATIN1 = list(range(160, 256))
 LATIN_A = list(range(0x100, 0x180))
 PUNCT = [0x2022, 0x2026, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0xB7, 0x203A, 0x2039, 0x20AC]
-CORE = sorted(set(ASCII + LATIN1 + LATIN_A + PUNCT))
-CORE_NARROW = sorted(set(ASCII + LATIN1 + [0x2022, 0x2026, 0x2013, 0x2014, 0x2019]))
+# Greek and Cyrillic as most languages write them (Y2Reborn #221): at the exact sizes in both
+# weights, so names in them are sharp and bold where Latin is, not the scaled 24 px Regular.
+GREEK = [0x384, 0x386] + list(range(0x388, 0x38B)) + [0x38C] + list(range(0x38E, 0x3A2)) + list(range(0x3A3, 0x3CF))
+CYRILLIC = list(range(0x400, 0x460)) + [0x490, 0x491]
+CORE = sorted(set(ASCII + LATIN1 + LATIN_A + PUNCT + GREEK + CYRILLIC))
+CORE_NARROW = sorted(set(ASCII + LATIN1 + GREEK + CYRILLIC + [0x2022, 0x2026, 0x2013, 0x2014, 0x2019]))
 CAPS = [ord(c) for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#']
 WORDMARK = [ord(c) for c in 'reborn']
 # Everything the former DejaVu atlas covered.

@@ -12,9 +12,9 @@
       "page": 0,
       "px": 11,
       "weight": "Regular",
-      "glyphs": 330,
+      "glyphs": 498,
       "cell": [
-        15,
+        16,
         17
       ]
     },
@@ -22,9 +22,9 @@
       "page": 0,
       "px": 13,
       "weight": "Regular",
-      "glyphs": 330,
+      "glyphs": 498,
       "cell": [
-        18,
+        19,
         20
       ]
     },
@@ -32,9 +32,9 @@
       "page": 0,
       "px": 15,
       "weight": "Regular",
-      "glyphs": 330,
+      "glyphs": 498,
       "cell": [
-        20,
+        21,
         23
       ]
     },
@@ -42,9 +42,9 @@
       "page": 0,
       "px": 17,
       "weight": "Regular",
-      "glyphs": 330,
+      "glyphs": 498,
       "cell": [
-        22,
+        23,
         25
       ]
     },
@@ -52,9 +52,9 @@
       "page": 0,
       "px": 23,
       "weight": "Light",
-      "glyphs": 196,
+      "glyphs": 364,
       "cell": [
-        29,
+        30,
         31
       ]
     },
@@ -72,9 +72,9 @@
       "page": 1,
       "px": 10,
       "weight": "SemiBold",
-      "glyphs": 196,
+      "glyphs": 364,
       "cell": [
-        14,
+        15,
         16
       ]
     },
@@ -82,9 +82,9 @@
       "page": 1,
       "px": 13,
       "weight": "SemiBold",
-      "glyphs": 330,
+      "glyphs": 498,
       "cell": [
-        18,
+        19,
         20
       ]
     },
@@ -92,9 +92,9 @@
       "page": 1,
       "px": 15,
       "weight": "SemiBold",
-      "glyphs": 330,
+      "glyphs": 498,
       "cell": [
-        20,
+        22,
         22
       ]
     },
@@ -102,9 +102,9 @@
       "page": 1,
       "px": 17,
       "weight": "SemiBold",
-      "glyphs": 330,
+      "glyphs": 498,
       "cell": [
-        22,
+        24,
         26
       ]
     },
@@ -112,9 +112,9 @@
       "page": 1,
       "px": 20,
       "weight": "SemiBold",
-      "glyphs": 196,
+      "glyphs": 364,
       "cell": [
-        25,
+        27,
         27
       ]
     },
@@ -122,9 +122,9 @@
       "page": 1,
       "px": 25,
       "weight": "SemiBold",
-      "glyphs": 196,
+      "glyphs": 364,
       "cell": [
-        30,
+        32,
         33
       ]
     },
@@ -154,8 +154,8 @@
     "glyphs": 943
   },
   "page_heights": [
-    792,
-    1072,
+    1272,
+    1720,
     960
   ],
   "mask_atlas": [

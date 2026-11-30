@@ -1495,3 +1495,30 @@ fn a_sheet_over_a_scrolled_list_scrolls_apart_from_it() {
     let rows = coloured(&quads, 0xFF00_00FF);
     assert!(rows.iter().any(|q| q.y < 230.), "the top row is not blank");
 }
+
+/// Y2Reborn #221: when the atlas runs short, the small fonts that show names get Cyrillic first,
+/// and the letters most languages use come before the rare ones. A Winamp copy with full Noto
+/// fonts had Cyrillic only in its first three fonts by name, not in the list's.
+#[test]
+fn cyrillic_goes_to_the_list_fonts_first_when_room_is_short() {
+    let files = classic_files().with("images/bar.png", b"8x30");
+    let text = manifest(
+        r##"{"list": [{"type": "text", "w": 400, "h": 60, "text": "{screen}", "font": "a_big"}]}"##,
+    )
+    .replace(
+        r##""images":"##,
+        r##""fonts": {
+          "a_big": {"file": "fonts/OpenSans-Bold.ttf", "size": 36},
+          "b_big": {"file": "fonts/OpenSans-Regular.ttf", "size": 36},
+          "c_big": {"file": "fonts/OpenSans-SemiBold.ttf", "size": 36},
+          "row": {"file": "fonts/OpenSans-Regular.ttf", "size": 15},
+          "small": {"file": "fonts/OpenSans-Regular.ttf", "size": 11}}, "images":"##,
+    );
+    let skin = compile("t", &text, &files).unwrap();
+    let cyrillic = |i: usize| skin.fonts[i].glyphs.contains_key(&'Ж');
+    assert!(
+        cyrillic(3) && cyrillic(4),
+        "the row and small fonts have Cyrillic"
+    );
+    assert!(!cyrillic(0), "a large font is the one left without");
+}

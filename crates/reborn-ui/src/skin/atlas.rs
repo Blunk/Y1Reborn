@@ -155,11 +155,16 @@ pub fn charset() -> impl Iterator<Item = char> {
 /// picture and every font's `charset()` is in (Y2Reborn #221: Cyrillic names were drawn in
 /// Reborn's own font next to the skin's). Each goes in whole or not at all, so a word never mixes
 /// two fonts; a skin that fills its atlas keeps the fallback as before, never an error.
-pub const EXTRA_SCRIPTS: [&[(u32, u32)]; 3] = [
-    // Cyrillic and its supplement.
-    &[(0x400, 0x52f)],
+/// Cyrillic comes in two steps: the letters Russian, Ukrainian, Belarusian, Bulgarian, Serbian and
+/// Macedonian use (96 and Ukrainian Ґ) before the rarer ones, which alone took three times the
+/// room and left a skin's list font without Cyrillic (#221, a Winamp copy with full Noto fonts).
+pub const EXTRA_SCRIPTS: [&[(u32, u32)]; 4] = [
+    // Cyrillic as most languages write it.
+    &[(0x400, 0x45f), (0x490, 0x491)],
     // Greek.
     &[(0x370, 0x3ff)],
+    // The rest of Cyrillic and its supplement.
+    &[(0x460, 0x48f), (0x492, 0x52f)],
     // Latin Extended-B and Latin Extended Additional (Vietnamese, Romanian, Pinyin tones).
     &[(0x180, 0x24f), (0x1e00, 0x1eff)],
 ];
@@ -293,11 +298,15 @@ pub fn rasterise(atlas: &mut Atlas, data: &[u8], px: f32, ascii: bool) -> Result
 
 /// `EXTRA_SCRIPTS` for every font with a source (`None`: an ascii-charset font). Every font gets
 /// the first script before any gets the next: room left over goes to the most-used script first.
+/// Within a script the smallest fonts go first: list rows and captions, where names show, cost
+/// a fraction of a large display font, which is the one left without when room runs out (#221).
 pub fn extend_all(atlas: &mut Atlas, fonts: &mut [Font], sources: &[Option<Vec<u8>>]) {
+    let mut order: Vec<usize> = (0..fonts.len().min(sources.len())).collect();
+    order.sort_by(|&a, &b| fonts[a].px.total_cmp(&fonts[b].px));
     for script in EXTRA_SCRIPTS {
-        for (font, data) in fonts.iter_mut().zip(sources) {
-            if let Some(data) = data {
-                extend(atlas, data, font, script);
+        for &i in &order {
+            if let Some(data) = &sources[i] {
+                extend(atlas, data, &mut fonts[i], script);
             }
         }
     }

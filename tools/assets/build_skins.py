@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the shipped example skins in skins/ (one folder per skin; Classic has its own script).
 
-Each skin is written as skin.json, small generated pictures and Latin subsets
+Each skin is written as skin.json, small generated pictures and Latin, Greek and Cyrillic subsets
 of open-licence fonts (Open Sans / Noto / Pixelify Sans, SIL OFL 1.1). The skins share one set
 of layout builders and differ in palette, fonts, pictures and a few screens.
 Deterministic: rerun after editing a style. Needs Pillow and fontTools
@@ -45,7 +45,9 @@ LICENCES = {
     "PixelifySans": ROOT / "assets/fonts/pixelify/PixelifySans-OFL.txt",
 }
 # The characters a skin font carries (reborn-ui skin::atlas::charset).
-UNICODES = "U+0020-007E,U+00A0-017F,U+2009,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2022,U+2026,U+20AC,U+2122,U+2190,U+2192,U+25B6,U+FFFD"
+# Latin with accents, Greek and Cyrillic as most languages write it (Y2Reborn #221: names in
+# Cyrillic were drawn in Reborn's font next to the skin's).
+UNICODES = "U+0020-007E,U+00A0-017F,U+0370-03FF,U+0400-045F,U+0490-0491,U+2009,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2022,U+2026,U+20AC,U+2122,U+2190,U+2192,U+25B6,U+FFFD"
 
 
 # ------------------------------------------------------------------ pictures

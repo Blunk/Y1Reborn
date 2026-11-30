@@ -229,11 +229,27 @@ mod tests {
     use super::*;
 
     #[test]
-    fn exact_sets_cover_latin_and_fall_back_for_the_rest() {
+    fn exact_sets_cover_latin_greek_and_cyrillic_and_fall_back_for_the_rest() {
         assert!(matches!(lookup(Face::R15, 'a'), Some(Source::Exact(_))));
         assert!(matches!(lookup(Face::R15, 'é'), Some(Source::Exact(_))));
         assert!(matches!(lookup(Face::R15, 'ł'), Some(Source::Exact(_))));
-        assert!(matches!(lookup(Face::R15, 'Ж'), Some(Source::Fallback(_))));
+        // Y2Reborn #221: Greek and Cyrillic at the exact size in both weights, so they are
+        // sharp and bold where Latin is; the rarer Cyrillic letters stay on the 24 px page.
+        for ch in ['Ж', 'я', 'ї', 'Ґ', 'Ω', 'ά'] {
+            assert!(
+                matches!(lookup(Face::R15, ch), Some(Source::Exact(_))),
+                "{ch}"
+            );
+            assert!(
+                matches!(lookup(Face::S17, ch), Some(Source::Exact(_))),
+                "{ch}"
+            );
+            assert!(
+                matches!(lookup(Face::S25, ch), Some(Source::Exact(_))),
+                "{ch}"
+            );
+        }
+        assert!(matches!(lookup(Face::R15, 'Ҙ'), Some(Source::Fallback(_))));
         assert!(matches!(lookup(Face::S36, 'a'), Some(Source::Fallback(_))));
         // CJK comes from the CJK font at the face's size; only without the
         // font (host, older image) does it show the replacement glyph.
