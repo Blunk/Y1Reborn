@@ -1162,6 +1162,7 @@ fn element(c: &mut Canvas, s: &Scene, el: &El, ox: f32, oy: f32, row: Option<&Ro
                     bottom: b.y + *rows as f32 * row_h,
                     row_h: *row_h,
                     first: start,
+                    layer,
                 });
             }
             if let Some(sc) = scroll.as_ref().filter(|_| count > *rows) {

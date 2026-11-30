@@ -1432,3 +1432,66 @@ fn a_highlight_inside_a_part_lands_with_its_row() {
     ui.action(&mut m, &tracks, reborn_core::Action::NavigateDown);
     assert_eq!(y(&mut ui, &m), 70., "lands with its row");
 }
+
+/// Y2Reborn #237: a hold menu (a skin's sheet list) over a scrolled list glides on its own spring.
+/// Both lists shared one, so the sheet stood still while its highlight moved, its top row went
+/// blank and the list under it moved with every turn of the wheel.
+#[test]
+fn a_sheet_over_a_scrolled_list_scrolls_apart_from_it() {
+    let tracks = library(30);
+    let skin = compile_test(
+        r##"{"list": [{"type": "list", "x": 0, "y": 30, "w": 480, "rows": 4, "row_height": 40,
+            "row": [{"type": "text", "x": 10, "y": 0, "w": 300, "h": 40, "text": "{label}"}],
+            "focused": [{"type": "text", "x": 10, "y": 0, "w": 300, "h": 40, "text": "{label}"}]}],
+          "sheet": [{"type": "list", "x": 40, "y": 200, "w": 400, "rows": 3, "row_height": 30,
+            "source": "sheet",
+            "row": [{"type": "text", "x": 10, "y": 0, "w": 300, "h": 30, "text": "{label}", "color": "#FF0000"}],
+            "focused": [{"type": "rect", "x": 0, "y": 0, "w": 400, "h": 30, "color": "#00FF00"},
+              {"type": "text", "x": 10, "y": 0, "w": 300, "h": 30, "text": "{label}", "color": "#FF0000"}]}]}"##,
+    )
+    .unwrap();
+    let mut ui = skinned(skin);
+    ui.ui_motion = true;
+    let mut m = model(Screen::Tracks);
+    m.navigation.focus = 12;
+    let list = |quads: &[reborn_graphics::Quad]| -> Vec<(u32, u32)> {
+        let mut ys: Vec<_> = coloured(quads, 0x0000_00FF)
+            .iter()
+            .filter(|q| q.y >= 30. && q.y < 190.)
+            .map(|q| (q.x.to_bits(), q.y.to_bits()))
+            .collect();
+        ys.sort_unstable();
+        ys
+    };
+    let under = list(&ui.draw(&m, &tracks, false));
+    assert!(!under.is_empty());
+    ui.action(&mut m, &tracks, reborn_core::Action::ContextMenu);
+    assert!(
+        ui.modal_rows_public(&m, &tracks).len() > 3,
+        "a menu longer than its window"
+    );
+    ui.draw(&m, &tracks, false);
+    for _ in 0..5 {
+        ui.action(&mut m, &tracks, reborn_core::Action::NavigateDown);
+        let quads = ui.draw(&m, &tracks, false);
+        assert_eq!(list(&quads), under, "the list under the menu keeps still");
+        let highlight = coloured(&quads, 0x00FF_00FF);
+        assert!(!highlight.is_empty(), "the focused menu row shows");
+        // Every menu row the window holds is drawn wholly inside it.
+        let rows = coloured(&quads, 0xFF00_00FF);
+        assert!(rows.iter().all(|q| q.y >= 199.5 && q.y + q.h <= 290.5));
+    }
+    // The menu settles (a shared spring pulled between two targets never did) with its top row
+    // drawn; while a row glides, a skin hides the rows not wholly inside the window.
+    let mut quads = ui.draw(&m, &tracks, false);
+    for _ in 0..40 {
+        if !ui.motion.settling() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(25));
+        quads = ui.draw(&m, &tracks, false);
+    }
+    assert!(!ui.motion.settling(), "the menu comes to rest");
+    let rows = coloured(&quads, 0xFF00_00FF);
+    assert!(rows.iter().any(|q| q.y < 230.), "the top row is not blank");
+}

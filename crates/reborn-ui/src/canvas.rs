@@ -251,6 +251,8 @@ pub enum Moving {
     },
     /// A skin's list rows (Y2Reborn #114): as `List`, but while they glide a quad not wholly
     /// inside `top..bottom` is hidden, so no row slides over what the skin draws around it.
+    /// `layer` as for `Focus` (2 the screen's list, 3 a sheet's): each list glides on its own, so
+    /// a sheet over a list neither stands still nor moves the list under it (Y2Reborn #237).
     Rows {
         start: usize,
         end: usize,
@@ -258,6 +260,7 @@ pub enum Moving {
         bottom: f32,
         row_h: f32,
         first: usize,
+        layer: u8,
     },
     /// List rows of differing heights in the window `top..bottom`, scrolled
     /// `offset` pixels; long jumps glide only their last `row_h`.

@@ -177,7 +177,12 @@ pub(crate) fn apply(ui: &crate::Ui, m: &AppModel, c: &mut Canvas) {
                 row_h,
                 ..
             } => {
-                let key = format!("list:{screen}");
+                // One spring per list: a skin's sheet list (layer 3) and the list under it
+                // (layer 2) scroll apart (Y2Reborn #237).
+                let key = match *mark {
+                    Moving::Rows { layer, .. } => format!("list:{layer}:{screen}"),
+                    _ => format!("list:{screen}"),
+                };
                 let target = match *mark {
                     Moving::List { first, .. } | Moving::Rows { first, .. } => first as f32 * row_h,
                     Moving::Scroll { offset, .. } => offset,
