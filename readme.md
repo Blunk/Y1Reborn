@@ -107,6 +107,9 @@ player's side) and `crates/reborn-ui/src/qr.rs` (QR codes).
 
 ## Development
 
+Want to help? Read **[how to contribute](CONTRIBUTING.md)** first: until 1.0 fixes and improvements to what is
+there, each agreed in an issue before the pull request.
+
 Use Rust **1.99.0**; `rust-toolchain.toml` pins it together with the `armv7-unknown-linux-gnueabihf` target. All
 crates are vendored in `vendor/`, so builds work offline. Host builds link the system's development libraries through
 `pkg-config`: FFmpeg (`libavformat`, `libavcodec`, `libavutil`, `libavfilter`, `libswresample`, `libswscale`), ALSA,

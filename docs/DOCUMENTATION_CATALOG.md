@@ -34,6 +34,7 @@ Indexed pages: **66**. Explicit historical/contract scope notices:
 | [Reborn FFmpeg 9 audio stack](architecture/reborn-audio-stack-ffmpeg9.md) | Source contract |
 | [Reborn physical input audit](architecture/reborn-input-audit.md) | Historical design / runbook |
 | [Reborn skins](skins.md) | Author guide / source contract |
+| [Contributing](../CONTRIBUTING.md) | Contributor guide: points to Y2Linux's shared rules and feature baseline; the pull request gate (`.github/workflows/pr-gate.yml`) |
 | [Reborn UI reset architecture](architecture/reborn-premium-overhaul.md) | Historical design / runbook |
 
 ## Validation
