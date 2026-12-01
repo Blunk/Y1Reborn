@@ -141,7 +141,8 @@ impl Runtime {
                 if let Some(t) = self.ui.themes.iter_mut().find(|t| t.id == id) {
                     t.problem = Some(e.clone());
                 }
-                return Err(format!("Couldn't use {}: {e}", info.name));
+                // The whole reason is too long for a message: the skin's row opens it (#161).
+                return Err(format!("Couldn't use {}. Select it to see why.", info.name));
             }
         };
         let skin = std::rc::Rc::new(skin);

@@ -1947,8 +1947,12 @@ int rb_media_image_file(const char *path, uint8_t *out, int max_w, int max_h,
   if (r >= 0) r = avcodec_send_packet(ctx, packet);
   if (r >= 0) r = avcodec_receive_frame(ctx, frame);
   if (r >= 0 && (frame->width < 1 || frame->height < 1 ||
-                 frame->width > max_w || frame->height > max_h))
+                 frame->width > max_w || frame->height > max_h)) {
+    /* The caller names the size in its message (a skin's 960 x 120 sprite sheet, Y2Linux #161). */
+    *w = frame->width;
+    *h = frame->height;
     r = AVERROR(ERANGE);
+  }
   if (r >= 0) {
     struct SwsContext *scale = sws_getContext(frame->width, frame->height, frame->format,
         frame->width, frame->height, AV_PIX_FMT_RGBA, SWS_POINT, NULL, NULL, NULL);

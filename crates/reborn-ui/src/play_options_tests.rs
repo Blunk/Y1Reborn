@@ -59,7 +59,7 @@ fn header_rows_per_page() {
     };
     assert_eq!(labels(Screen::Tracks), ["Play All", "Shuffle All"], "#163");
     assert_eq!(labels(Screen::Album), ["Play All", "Shuffle All"]);
-    assert_eq!(labels(Screen::Artist), ["Play All"]);
+    assert_eq!(labels(Screen::Artist), ["Play All", "Shuffle All"], "#245");
     assert_eq!(labels(Screen::Folders), ["Shuffle All"]);
     assert!(labels(Screen::Settings).is_empty());
     assert_eq!(header_choice(PLAY_ALL), Some(Choice::Play));
@@ -150,9 +150,24 @@ fn play_all_on_an_artist_plays_the_albums_in_the_pages_order() {
     m.navigation.filter = "artist:Ann".into();
     let rows = ui.catalog_rows(&m, &tracks);
     let labels: Vec<&str> = rows.iter().map(|r| r.label.as_str()).collect();
-    assert_eq!(labels, ["Play All", "Old Days", "Bright"], "oldest first");
+    assert_eq!(
+        labels,
+        ["Play All", "Shuffle All", "Old Days", "Bright"],
+        "oldest first"
+    );
     match ui.select_row(&mut m, &tracks, PLAY_ALL) {
         Effect::PlayCollection { members, .. } => assert_eq!(members, [2, 4, 3, 0, 1]),
+        other => panic!("{other:?}"),
+    }
+    // Shuffle All (#245): the same songs, shuffled song by song.
+    m.screen = Screen::Artist;
+    match ui.select_row(&mut m, &tracks, SHUFFLE_ALL) {
+        Effect::PlayCollection {
+            members, shuffle, ..
+        } => {
+            assert_eq!(members, [2, 4, 3, 0, 1]);
+            assert_eq!(shuffle, reborn_core::ShuffleMode::Songs);
+        }
         other => panic!("{other:?}"),
     }
 }

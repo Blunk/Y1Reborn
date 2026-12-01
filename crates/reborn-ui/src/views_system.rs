@@ -6,7 +6,7 @@ use crate::{
     pages::Page,
     screens::screen_title,
     text::{self, Face},
-    theme::{color, HEIGHT},
+    theme::{color, HEIGHT, WIDTH},
     views_settings::{group_page, message},
     Ui,
 };
@@ -44,9 +44,38 @@ pub fn page(c: &mut Canvas, ui: &Ui, m: &AppModel, tracks: &[Track], interactive
     };
     let focus = m.navigation.focus.min(page.rows.len().saturating_sub(1));
     match m.screen {
+        Screen::ValueDetail if ui.showing_install_id(m) => {
+            install_id(c, m, &ui.rows(m, tracks), interactive)
+        }
         Screen::ValueDetail => value_detail(c, m, &ui.rows(m, tracks), interactive),
         _ => group_page(c, ui, m, &page, focus, interactive, 38.),
     }
+}
+
+/// The Install ID alone, large, for someone reading it out or typing it into an issue
+/// (Y2Linux #153): hold Select on Error Reports' Install ID row.
+fn install_id(c: &mut Canvas, m: &AppModel, rows: &[crate::Item], interactive: bool) {
+    let id = m
+        .navigation
+        .filter
+        .split_once('\u{1f}')
+        .map_or("", |(_, id)| id);
+    let y = message(c, "Install ID", "", 44.);
+    c.text_center(
+        WIDTH / 2.,
+        y + 70. + Face::S36.mid_offset(),
+        id,
+        Face::S36,
+        color::TEXT,
+    );
+    c.text_center(
+        WIDTH / 2.,
+        y + 130. + Face::R15.mid_offset(),
+        "Give this ID when you report a problem.",
+        Face::R15,
+        color::MUTED,
+    );
+    detail_buttons(c, m, rows, interactive);
 }
 
 /// A value, or what a setting does (hold Select on it): its words, then its buttons in a row
@@ -69,6 +98,11 @@ fn value_detail(c: &mut Canvas, m: &AppModel, rows: &[crate::Item], interactive:
         );
         cy += 22.;
     }
+    detail_buttons(c, m, rows, interactive);
+}
+
+/// A detail page's buttons in a row along the bottom (Restore Default, Back).
+fn detail_buttons(c: &mut Canvas, m: &AppModel, rows: &[crate::Item], interactive: bool) {
     let focus = m.navigation.focus.min(rows.len().saturating_sub(1));
     let mut x = 24.;
     for (i, row) in rows.iter().enumerate() {

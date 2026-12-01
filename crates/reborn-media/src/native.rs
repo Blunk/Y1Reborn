@@ -996,10 +996,14 @@ pub fn decode_image(path: &Path, max_w: u32, max_h: u32) -> Result<(u32, u32, Ve
             &mut h,
         )
     };
+    let (w, h) = (w.max(0) as u32, h.max(0) as u32);
     if r < 0 {
+        // Refused for its size: say the size, not FFmpeg's "-34: out of range" (Y2Linux #161).
+        if w > max_w || h > max_h {
+            return Err(format!("it is {w} x {h}, larger than {max_w} x {max_h}"));
+        }
         return Err(error(api, r));
     }
-    let (w, h) = (w as u32, h as u32);
     if w == 0 || h == 0 || w > max_w || h > max_h {
         return Err("image dimensions".into());
     }

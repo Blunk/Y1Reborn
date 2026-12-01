@@ -488,7 +488,8 @@ Reborn's note.
 
 **Animated pictures:** put the frames of a little animation side by side in one picture (a sprite sheet) and give
 the `image` element `"frames"` (2 to 64, the picture's width divided by it must be whole) and `"fps"` (frames a
-second, 0.5 to 15, default 8). The frames loop for as long as the element is on screen, for example
+second, 0.5 to 15, default 8). The whole sheet is one picture, so it too must fit 480 x 360: four frames of 120
+pixels (480 wide) fit, eight do not; use smaller frames or fewer of them. The frames loop for as long as the element is on screen, for example
 `"if": "playing"` for a turning record. Use them sparingly: while one is on screen the player redraws the screen
 up to 15 times a second, which uses some battery, as the wave on Reborn's own Now Playing does.
 

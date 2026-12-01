@@ -269,7 +269,17 @@ impl Ui {
                 Effect::SetBalance(k["balance_set:".len()..].parse().ok()?)
             }
             k if k.starts_with("theme_set:") => {
-                Effect::SetTheme(k["theme_set:".len()..].to_owned())
+                let id = &k["theme_set:".len()..];
+                // A skin that can't be used says why, in full (Y2Linux #161).
+                if let Some(skin) = self.themes.iter().find(|s| s.id == id) {
+                    if let Some(problem) = &skin.problem {
+                        let text = format!("This skin can't be used: {problem}");
+                        self.more_about = None;
+                        Self::go(m, Screen::ValueDetail, format!("{}\u{1f}{text}", skin.name));
+                        return Some(Effect::None);
+                    }
+                }
+                Effect::SetTheme(id.to_owned())
             }
             k if k.starts_with("timeout_set:") => {
                 Effect::SetScreenTimeout(k["timeout_set:".len()..].parse().ok()?)

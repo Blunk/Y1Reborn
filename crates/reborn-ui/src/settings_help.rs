@@ -404,6 +404,11 @@ pub(crate) fn hint(key: &str) -> Option<&'static str> {
 
 /// What holding Select on the row `key` explains: the longer text, or the hint when that says it
 /// all, and the setting's default (`None` for rows that are no setting of their own).
+/// The Install ID row's key on Error Reports (selecting it asks for a new ID).
+const INSTALL_ID_ROW: &str = "confirm:report_new_id";
+/// The "more about" marker of the large Install ID page.
+const INSTALL_ID: &str = "install_id";
+
 pub(crate) fn more(key: &str) -> Option<String> {
     let help = find(key)?;
     let default = default_label(key);
@@ -553,6 +558,22 @@ impl Ui {
         self.more_about = Some(key.to_owned());
         Self::go(m, Screen::ValueDetail, format!("{label}\u{1f}{text}"));
         true
+    }
+
+    /// Holding Select on Error Reports' Install ID shows the ID large, to read it out or copy it
+    /// into an issue without straining (Y2Linux #153).
+    pub(crate) fn open_install_id(&mut self, m: &mut AppModel, key: &str, id: &str) -> bool {
+        if key != INSTALL_ID_ROW || id.is_empty() {
+            return false;
+        }
+        self.more_about = Some(INSTALL_ID.to_owned());
+        Self::go(m, Screen::ValueDetail, format!("Install ID\u{1f}{id}"));
+        true
+    }
+
+    /// Whether the open detail page is the large Install ID.
+    pub(crate) fn showing_install_id(&self, m: &AppModel) -> bool {
+        m.screen == Screen::ValueDetail && self.more_about.as_deref() == Some(INSTALL_ID)
     }
 
     /// The setting the open "more about" page explains, when it can still be restored.

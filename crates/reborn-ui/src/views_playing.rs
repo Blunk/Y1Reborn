@@ -10,6 +10,12 @@ use crate::{
 use reborn_core::{platform::SdCard, AppModel, PlaybackState, RepeatMode, Track};
 use reborn_graphics::{Quad, Tex};
 
+/// "3 of 12": the song's place in the queue, when there is more than one song.
+pub(crate) fn queue_place(m: &AppModel) -> Option<String> {
+    (m.queue.len() > 1 && m.queue_position < m.queue.len())
+        .then(|| format!("{} of {}", m.queue_position + 1, m.queue.len()))
+}
+
 pub fn now_playing(
     c: &mut Canvas,
     ui: &Ui,
@@ -139,6 +145,16 @@ pub fn now_playing(
         let index = ui.current_index(m, tracks);
         if index.is_some_and(|i| ui.is_favorite_track(m, tracks, i)) {
             c.icon(Icon::HeartOn, x + 9., info_cy, 17., 0xFF5A7AFF);
+        }
+        // Where in the queue, as skins show it (Y2Reborn #188).
+        if let Some(place) = queue_place(m) {
+            c.text_right(
+                458.,
+                info_cy + Face::R13.mid_offset(),
+                &place,
+                Face::R13,
+                color::MUTED,
+            );
         }
     }
     status_icons(c, m, 222., info_cy + 33., accent);

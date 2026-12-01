@@ -265,6 +265,9 @@ impl Ui {
         else {
             return;
         };
+        if self.open_install_id(m, &row.key, &row.secondary) {
+            return;
+        }
         // Settings v2: holding Select on a setting explains it.
         if self.open_more(m, &row.label, &row.key) {
             return;

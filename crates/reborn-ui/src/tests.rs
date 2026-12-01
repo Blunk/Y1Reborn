@@ -794,6 +794,35 @@ fn a_books_page_shows_where_the_listener_is() {
 }
 
 #[test]
+fn now_playing_names_the_songs_place_in_the_queue() {
+    // Y2Reborn #188: Reborn's own Now Playing shows "3 of 12" as skins do.
+    let ui = radios();
+    let mut m = app(Screen::NowPlaying);
+    let tracks = m.library.tracks.clone();
+    let songs: Vec<Track> = tracks
+        .iter()
+        .filter(|t| t.is_music())
+        .take(3)
+        .cloned()
+        .collect();
+    m.replace_queue(songs, 1).unwrap();
+    assert_eq!(
+        crate::views_playing::queue_place(&m).as_deref(),
+        Some("2 of 3")
+    );
+    assert!(drawn_text(&ui.draw(&m, &tracks, false)).contains("2 of 3"));
+    // One song alone has no place to name.
+    let one: Vec<Track> = tracks
+        .iter()
+        .filter(|t| t.is_music())
+        .take(1)
+        .cloned()
+        .collect();
+    m.replace_queue(one, 0).unwrap();
+    assert_eq!(crate::views_playing::queue_place(&m), None);
+}
+
+#[test]
 fn chapter_buttons_step_chapters_in_a_book_and_songs_elsewhere() {
     use reborn_core::books::{books, Listening};
     use reborn_core::buttons::Command;
@@ -4010,7 +4039,7 @@ fn the_artist_page_asks_for_the_covers_beside_the_three_it_shows() {
     let mut m = app(Screen::Artist);
     m.navigation.filter = "artist:Band".into();
     // Focus on the first album: it and the two after it are shown, three more are asked for.
-    m.navigation.focus = 1;
+    m.navigation.focus = 2;
     assert_eq!(
         wanted(&ui, &m),
         (0..=5).map(key).collect::<Vec<_>>(),
@@ -4018,7 +4047,7 @@ fn the_artist_page_asks_for_the_covers_beside_the_three_it_shows() {
     );
     // Further along, what is resident is not asked for again; the ones ahead are.
     ui.set_resident_thumbs((0..=5).map(key));
-    m.navigation.focus = 6;
+    m.navigation.focus = 7;
     assert_eq!(wanted(&ui, &m), (6..=10).map(key).collect::<Vec<_>>());
     ui.set_resident_thumbs((0..12).map(key));
     assert!(wanted(&ui, &m).is_empty());
@@ -4043,12 +4072,13 @@ fn album_page_plays_and_shuffles_and_artist_page_lists_albums() {
     m.navigation.filter = "artist:Élodie · Μουσική · Музыка · 音楽".into();
     let rows = ui.rows(&m, &m.library.tracks);
     assert_eq!(rows[0].key, "play:collection");
-    let albums: Vec<_> = rows.iter().skip(1).collect();
+    assert_eq!(rows[1].key, "shuffle:collection", "#245");
+    let albums: Vec<_> = rows.iter().skip(2).collect();
     assert_eq!(albums.len(), 3, "one row per album, not per song");
     assert!(albums
         .iter()
         .all(|r| r.key.starts_with("album:") && r.art.is_some()));
-    m.navigation.focus = 1;
+    m.navigation.focus = 2;
     ui.model_action(&mut m, Action::Select);
     assert_eq!(m.screen, Screen::Album);
 }
@@ -6952,6 +6982,35 @@ fn radio_firmware_page_names_the_right_place_and_a_space_refusal() {
 }
 
 #[test]
+fn holding_select_on_the_install_id_shows_it_large() {
+    // Y2Linux #153: the ID in the row is small; holding Select shows it alone, large.
+    use reborn_core::platform::ReportState;
+    let mut ui = radios();
+    let mut m = app(Screen::ErrorReports);
+    m.platform.snapshot.observed = true;
+    m.platform.snapshot.reports = Some(ReportState {
+        enabled: Some(true),
+        install_id: Some("da2c48ea-218a-40c6-b0fc-144cbff777de".into()),
+        upload: true,
+        ..Default::default()
+    });
+    let rows = ui.rows(&m, &m.library.tracks);
+    m.navigation.focus = rows.iter().position(|r| r.label == "Install ID").unwrap();
+    ui.model_action(&mut m, Action::ContextMenu);
+    assert_eq!(m.screen, Screen::ValueDetail);
+    assert!(ui.showing_install_id(&m));
+    assert_eq!(m.navigation.modal, None, "no new-ID question");
+    let text = drawn_text(&ui.draw(&m, &m.library.tracks, false));
+    assert!(
+        text.contains("DA2C48EA") && text.contains("report a problem"),
+        "{text}"
+    );
+    ui.model_action(&mut m, Action::Back);
+    assert_eq!(m.screen, Screen::ErrorReports);
+    assert!(!ui.showing_install_id(&m));
+}
+
+#[test]
 fn error_reports_page_switches_sends_and_names_the_last_report() {
     use reborn_core::platform::{ReportLast, ReportState};
     let mut ui = radios();
@@ -7394,12 +7453,12 @@ fn a_collaboration_album_shows_once_under_each_of_its_artists() {
     let mut m = collaboration(Screen::Artist);
     m.navigation.filter = "artist:Calvin Harris".into();
     let rows = ui.rows(&m, &m.library.tracks);
-    assert_eq!(rows.len(), 2, "Play and the album once");
+    assert_eq!(rows.len(), 3, "Play, Shuffle and the album once");
     assert!(rows[0].secondary.starts_with("3 songs"));
-    assert_eq!(rows[1].key, "album:Calvin Harris\u{1f}Funk Wav Bounces");
+    assert_eq!(rows[2].key, "album:Calvin Harris\u{1f}Funk Wav Bounces");
     m.navigation.filter = "artist:Kelis".into();
     let rows = ui.rows(&m, &m.library.tracks);
-    assert_eq!(rows.len(), 2);
+    assert_eq!(rows.len(), 3);
     assert!(rows[0].secondary.starts_with("1 song ·"));
     // Search finds the guest as an artist; Go to Artist opens the first name.
     let found = ui
@@ -8192,11 +8251,11 @@ fn artists_can_list_album_artists_only() {
         ]
     );
     assert_eq!(ui.library_counts(&m, &m.library.tracks)[0], 3);
-    // Its page: Play, then the compilation once.
+    // Its page: Play, Shuffle, then the compilation once.
     let mut m = tagged(Screen::Artist);
     m.navigation.filter = "albumartist:Various Artists".into();
     let rows = ui.rows(&m, &m.library.tracks);
-    assert_eq!(rows.len(), 2);
+    assert_eq!(rows.len(), 3);
     assert!(rows[0].secondary.starts_with("3 songs"));
     assert_eq!(source_label(&m), "Various Artists");
 }
@@ -9342,7 +9401,7 @@ fn an_artists_albums_go_oldest_first_and_name_their_year() {
     let rows = ui.rows(&m, &tracks);
     let albums: Vec<_> = rows
         .iter()
-        .skip(1)
+        .skip(2)
         .map(|r| (r.label.as_str(), r.secondary.as_str()))
         .collect();
     assert_eq!(
@@ -9392,7 +9451,7 @@ fn an_artists_albums_go_oldest_first_and_name_their_year() {
     ] {
         page.settings.artist_albums = order;
         m.settings.artist_albums = order;
-        assert_eq!(labels(&page)[1..], artist, "{order:?}");
+        assert_eq!(labels(&page)[2..], artist, "{order:?}");
         assert_eq!(labels(&m), albums, "{order:?}");
     }
     // The picker: three choices, Oldest First by default.

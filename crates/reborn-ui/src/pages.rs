@@ -696,12 +696,16 @@ fn theme(ui: &Ui, m: &AppModel) -> Page {
     ];
     for skin in &ui.themes {
         // A skin's swatch says more than its author; only a problem is told.
-        let detail = skin.problem.clone().unwrap_or_default();
-        rows.push(disabled(
+        // A skin that can't be used stays selectable: Select shows the whole reason (#161).
+        let detail = skin
+            .problem
+            .as_ref()
+            .map(|_| "Can't be used · Select for why".to_owned())
+            .unwrap_or_default();
+        rows.push(
             row(&skin.name, &format!("theme_set:{}", skin.id), detail)
                 .with_kind(RowKind::Check(m.settings.theme == skin.id)),
-            skin.problem.is_none(),
-        ));
+        );
     }
     let mut page = Page::rows(rows);
     page.status = Some(if ui.themes.is_empty() {

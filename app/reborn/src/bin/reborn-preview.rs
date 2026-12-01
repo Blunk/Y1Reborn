@@ -1412,6 +1412,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             destinations: Vec::new(),
         });
     });
+    // Y2Linux #153: hold Select on Install ID.
+    case!("33j-install-id", at(Screen::ErrorReports, ""), |ui, m| {
+        m.platform.snapshot.reports = Some(reborn_core::platform::ReportState {
+            enabled: Some(true),
+            install_id: Some("da2c48ea-218a-40c6-b0fc-144cbff777de".into()),
+            upload: true,
+            ..Default::default()
+        });
+        m.navigation.focus = 4;
+        ui.model_action(m, Action::ContextMenu);
+    });
     case!(
         "33h-error-reports-save",
         at(Screen::ErrorReports, ""),

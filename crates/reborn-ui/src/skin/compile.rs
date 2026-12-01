@@ -1012,9 +1012,14 @@ pub fn compile(id: &str, text: &str, files: &dyn Files) -> Result<Skin, String> 
                 "{at}: \"{file}\" must be a path inside the skin folder"
             ));
         }
-        let (w, h, rgba) = files.picture(file, PICTURE_MAX.0, PICTURE_MAX.1).map_err(|e| {
-            format!("{at}: \"{file}\" cannot be used ({e}; pictures are PNG, JPEG or WebP up to 480 x 360)")
-        })?;
+        let (w, h, rgba) = files
+            .picture(file, PICTURE_MAX.0, PICTURE_MAX.1)
+            .map_err(|e| {
+                format!(
+                    "{at}: \"{file}\" cannot be used ({e}). Pictures are PNG, JPEG or WebP up to \
+                 480 x 360; a sprite sheet's frames side by side count as one picture."
+                )
+            })?;
         if w == 0
             || h == 0
             || w > PICTURE_MAX.0

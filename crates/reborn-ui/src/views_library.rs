@@ -716,7 +716,7 @@ fn artist_page(c: &mut Canvas, ui: &Ui, m: &AppModel, tracks: &[Track], interact
             Face::S25,
             color::TEXT,
         );
-        let albums = all.len().saturating_sub(1);
+        let albums = all.len().saturating_sub(ARTIST_HEAD);
         let sub = format!(
             "{} · {}",
             components::count(albums, "album", "albums"),
@@ -725,21 +725,27 @@ fn artist_page(c: &mut Canvas, ui: &Ui, m: &AppModel, tracks: &[Track], interact
         );
         c.text_mid(108., 96., 350., &sub, Face::R13, color::MUTED);
     }
-    pill_row(c, 108., 112., &[("Play All", focus == 0)], interactive);
+    pill_row(
+        c,
+        108.,
+        112.,
+        &[("Play All", focus == 0), ("Shuffle All", focus == 1)],
+        interactive,
+    );
     components::section_label(c, 28., 172., "Albums");
     // Three covers at a time, the focused one lifted.
-    let albums = all.len().saturating_sub(1);
+    let albums = all.len().saturating_sub(ARTIST_HEAD);
     if albums == 0 {
         return;
     }
-    let album_focus = focus.saturating_sub(1);
+    let album_focus = focus.saturating_sub(ARTIST_HEAD);
     let first = album_focus.saturating_sub(2);
     for slot in 0..3usize.min(albums - first) {
         let index = first + slot;
-        let Some(row) = all.get(1 + index) else {
+        let Some(row) = all.get(ARTIST_HEAD + index) else {
             continue;
         };
-        let selected = interactive && focus >= 1 && index == album_focus;
+        let selected = interactive && focus >= ARTIST_HEAD && index == album_focus;
         let x = 24. + slot as f32 * 150.;
         let art = row.art.and_then(|a| tracks.get(a).map(|t| (a, t)));
         if selected {
@@ -776,7 +782,7 @@ fn artist_page(c: &mut Canvas, ui: &Ui, m: &AppModel, tracks: &[Track], interact
         .collect();
     ahead.sort_by_key(|index| (index.abs_diff(album_focus), *index < album_focus));
     for index in ahead {
-        let art = all.get(1 + index).and_then(|row| row.art);
+        let art = all.get(ARTIST_HEAD + index).and_then(|row| row.art);
         if let Some((at, track)) = art.and_then(|a| tracks.get(a).map(|t| (a, t))) {
             let key = components::art_key(track);
             if !ui.thumb_resident(key) {
@@ -787,6 +793,9 @@ fn artist_page(c: &mut Canvas, ui: &Ui, m: &AppModel, tracks: &[Track], interact
 }
 
 /// Albums either side of the focus on an artist's page whose covers are loaded before they show.
+/// The rows above an artist's albums: Play All and Shuffle All (Y2Reborn #245).
+const ARTIST_HEAD: usize = 2;
+
 const COVERS_AHEAD: usize = 5;
 
 // ------------------------------------------------------------------- folders

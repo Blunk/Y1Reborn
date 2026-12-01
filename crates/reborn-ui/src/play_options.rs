@@ -127,8 +127,9 @@ pub(crate) fn choice(family: Family, key: &str) -> Option<Choice> {
 /// The header rows a list page starts with (callers add them only when it has songs).
 pub(crate) fn header_rows(screen: Screen) -> Vec<Item> {
     let rows: &[(&str, &str)] = match screen {
-        Screen::Album | Screen::Tracks => &[("Play All", PLAY_ALL), ("Shuffle All", SHUFFLE_ALL)],
-        Screen::Artist => &[("Play All", PLAY_ALL)],
+        Screen::Album | Screen::Tracks | Screen::Artist => {
+            &[("Play All", PLAY_ALL), ("Shuffle All", SHUFFLE_ALL)]
+        }
         Screen::Folders | Screen::Albums => &[("Shuffle All", SHUFFLE_ALL)],
         _ => &[],
     };
