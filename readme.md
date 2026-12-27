@@ -58,6 +58,9 @@ skins. Written in Rust, it decodes with FFmpeg, draws with OpenGL ES on the Y2's
 - Cover Flow on or off, how albums are sorted, lists that wrap around, a wheel click, haptic ticks, and Buttons:
   give any button, hold or turn of the wheel any command, in the menus, on Now Playing and with the screen off,
   saved as layouts with Reborn Default always there to go back to.
+- **Apps** *(new after Beta 9.3.73)*: Reborn is one program of Y2Linux. Copy another one's folder into `Apps` on Internal
+  Storage or the SD card, then install and open it in **Home > Apps**; music stops while it is open
+  ([guide](https://github.com/SchulzCode/Y2Linux/blob/main/docs/APPS.md)).
 - A status bar with the clock, Wi-Fi, Bluetooth, a computer connection and the battery, and short messages when
   something happens.
 
@@ -109,6 +112,9 @@ player's side) and `crates/reborn-ui/src/qr.rs` (QR codes).
 
 Want to help? Read **[how to contribute](CONTRIBUTING.md)** first: until 1.0 fixes and improvements to what is
 there, each agreed in an issue before the pull request.
+
+Want to build something of your own instead, such as a game, a reader or a different start screen? It doesn't go into
+Reborn: [write a program for Y2Linux](https://github.com/SchulzCode/Y2Linux/blob/main/docs/developer/PROGRAMS.md), which owners install beside it.
 
 Use Rust **1.99.0**; `rust-toolchain.toml` pins it together with the `armv7-unknown-linux-gnueabihf` target. All
 crates are vendored in `vendor/`, so builds work offline. Host builds link the system's development libraries through

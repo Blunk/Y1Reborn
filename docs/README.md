@@ -12,6 +12,7 @@ To build and install it, use Y2Linux's
 | --- | --- |
 | Exact current application and physical scope | [Current Reborn state](CURRENT_REBORN_STATE.md) |
 | Skins: format, screens, elements, installing | [Reborn skins](skins.md) |
+| Apps: other programs beside Reborn | [Apps](https://github.com/SchulzCode/Y2Linux/blob/main/docs/APPS.md), [writing one](https://github.com/SchulzCode/Y2Linux/blob/main/docs/developer/PROGRAMS.md) |
 | Lyrics: `.lrc` files and lyrics in tags | [Lyrics](lyrics.md) |
 | Responsiveness, rendering, startup and idle measurements | [Performance pass](validation/REBORN-PLATFORM-V1-PERFORMANCE.md) |
 | All pages by scope | [Complete catalog](DOCUMENTATION_CATALOG.md) |
