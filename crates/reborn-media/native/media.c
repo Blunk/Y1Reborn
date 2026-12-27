@@ -1580,10 +1580,10 @@ int rb_media_seek(RbMedia *m, int64_t ms) {
   }
   int64_t at = ms * 1000 + m->start_us;
   int r = avformat_seek_file(m->f, -1, INT64_MIN, at, at, 0);
-  if (r < 0 && ms > 0) {
-    /* FFmpeg cannot find some spots in a FLAC file, mostly near its end: land a second
-     * earlier. What lies before the target is trimmed off, so playback starts where asked. */
-    int64_t early = FFMAX(at - 1000000, m->start_us);
+  /* FFmpeg cannot find some spots in a FLAC file, mostly near its end: land 1, 3, then 9 s
+   * earlier. What lies before the target is trimmed off, so playback starts where asked. */
+  for (int64_t back = 1000000; r < 0 && r != AVERROR_EXIT && ms > 0 && back <= 9000000; back *= 3) {
+    int64_t early = FFMAX(at - back, m->start_us);
     r = avformat_seek_file(m->f, -1, INT64_MIN, early, early, 0);
   }
   if (r < 0)
