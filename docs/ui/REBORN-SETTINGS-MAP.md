@@ -76,6 +76,11 @@ Settings                     (a line under the places says what the one in focus
    (About › Version, tapped seven times: the service menu — Sleep, Storage, Diagnostics, Restart, Power Off)
 ```
 
+**Apps** is not a setting but a place on Home (`crates/reborn-ui/src/apps_page.rs`, `Screen::SettingsSystem` with
+a filter "apps…"): it appears once there is an app on the player or in an `Apps` folder on a storage, can be
+hidden and moved in Home Menu like Videos, and opens, installs, updates and removes apps and chooses another home
+(Y2Linux `docs/planning/PROGRAMS-PLAN.md`).
+
 Pages keep their `Screen` and filter from before (Buttons & Wheel is `Screen::Customize` without a filter,
 Buttons its "buttons" filter, Browsing "browsing", Battery Saver `Screen::SettingsDisplay` with
 "battery_saver", Sound Quality `Screen::Bluetooth` with "codecs"), so a session saved on any of them reads in

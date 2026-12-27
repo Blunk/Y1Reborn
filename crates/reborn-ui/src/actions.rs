@@ -650,6 +650,9 @@ impl Ui {
             }
             return Effect::None;
         }
+        if let Some(effect) = self.select_app(m, key) {
+            return effect;
+        }
         if let Some(name) = key.strip_prefix("confirm:") {
             if let Some(action) = confirm_action(name) {
                 Self::open_modal(m, Modal::Confirm(action));

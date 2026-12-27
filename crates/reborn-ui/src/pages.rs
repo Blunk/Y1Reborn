@@ -5,9 +5,11 @@
 //! Engineering detail is never placed here; it belongs to `diagnostics`.
 mod library;
 mod radio;
+use crate::apps_page;
 use crate::{
     components::output_label, BluetoothDeviceView, Item, NetworkView, RowKind, Ui, WifiStatus,
 };
+use reborn_core::home::Shelves;
 use reborn_core::{
     platform::{
         human_bytes, ChargingState, HealthLevel, LowBattery, SdCard, SleepPhase, SleepProblem,
@@ -37,7 +39,7 @@ impl Page {
             ..Default::default()
         }
     }
-    fn hero(title: impl Into<String>, body: impl Into<String>) -> Self {
+    pub(crate) fn hero(title: impl Into<String>, body: impl Into<String>) -> Self {
         Self {
             hero: Some(Hero {
                 title: title.into(),
@@ -46,7 +48,7 @@ impl Page {
             ..Default::default()
         }
     }
-    fn with_rows(mut self, rows: Vec<Item>) -> Self {
+    pub(crate) fn with_rows(mut self, rows: Vec<Item>) -> Self {
         self.rows = rows;
         self
     }
@@ -59,14 +61,13 @@ impl Page {
 /// Home (UI v4): the places a listener starts from, in the listener's order (Y2Reborn #53):
 /// Audiobooks once the library holds a book (Beta 8.19, can be switched off), any Music lists
 /// pinned, and Home's own places unless taken off (#52, #55). Now Playing stays first, Settings
-/// last. `shelves` is whether the library holds a book and a film (`Ui::home_shelves`).
-pub(crate) fn home_rows(s: &Settings, shelves: (bool, bool)) -> Vec<Item> {
-    let (has_books, has_videos) = shelves;
+/// last. `shelves` is what the player holds (`Ui::home_shelves`).
+pub(crate) fn home_rows(s: &Settings, shelves: Shelves) -> Vec<Item> {
     let mut rows = vec![row("Now Playing", "now_playing", "")];
     rows.extend(
         s.home_places()
             .into_iter()
-            .filter(|(key, _)| s.home_place_shown(key, has_books, has_videos))
+            .filter(|(key, _)| s.home_place_shown(key, shelves))
             .map(|(key, label)| row(label, key, "")),
     );
     rows.push(row("Settings", "settings", ""));
@@ -74,11 +75,11 @@ pub(crate) fn home_rows(s: &Settings, shelves: (bool, bool)) -> Vec<Item> {
 }
 
 /// Customize > Home Menu: every place Home can show, in Home's order, each switched on or off; hold
-/// Select to move one (Y2Reborn #53). Audiobooks and Videos say when Home leaves them out for an
+/// Select to move one (Y2Reborn #53). Audiobooks, Videos and Apps say when Home leaves them out for an
 /// empty shelf, so a switch that is on does not look broken (Y2Reborn #195).
 fn home_menu(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
     let carried = ui.home_moving.map(|c| c.to);
-    let (has_books, has_videos) = ui.home_shelves(tracks);
+    let shelves = ui.home_shelves(m, tracks);
     let rows = ui
         .home_menu_places(m)
         .into_iter()
@@ -96,8 +97,9 @@ fn home_menu(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
             };
             let note = match key {
                 _ if carried == Some(place) => "Moving",
-                "audiobooks" if !has_books => "No books yet",
-                "videos" if !has_videos => "No videos yet",
+                "audiobooks" if !shelves.books => "No books yet",
+                "videos" if !shelves.videos => "No videos yet",
+                "apps" if !shelves.apps => "No apps yet",
                 _ => "",
             };
             row(label, &row_key, note).with_kind(RowKind::Toggle(on))
@@ -201,7 +203,7 @@ pub fn page(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
 
 fn page_of(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
     match m.screen {
-        Screen::Home => Page::rows(home_rows(&m.settings, ui.home_shelves(tracks))),
+        Screen::Home => Page::rows(home_rows(&m.settings, ui.home_shelves(m, tracks))),
         Screen::Music => Page::rows(music(ui, m, tracks)),
         Screen::HomeMenu => home_menu(ui, m, tracks),
         Screen::NowPlaying if m.current().is_none() => Page::hero(
@@ -280,6 +282,7 @@ fn page_of(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
             page.status = Some(crate::date_time::hint(m).into());
             page
         }
+        Screen::SettingsSystem if apps_page::is_page(&m.navigation.filter) => apps_page::page(m),
         Screen::SettingsSystem => system(ui, m),
         Screen::Battery => battery(m),
         Screen::Sleep => sleep(m),

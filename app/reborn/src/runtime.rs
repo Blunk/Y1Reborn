@@ -1,4 +1,6 @@
 //! `Runtime`'s methods, by area (the struct and its small helpers are in main.rs).
+mod apps;
+pub(crate) use apps::{list_apps, AppReply};
 mod art_owner;
 #[cfg(test)]
 pub(crate) use art_owner::keeps_art;

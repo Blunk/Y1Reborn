@@ -194,6 +194,7 @@ fn layout_keys(m: &AppModel, page: Option<&Page>, empty: bool) -> &'static [&'st
         Screen::Audiobooks => keys!("audiobooks"),
         Screen::Videos => keys!("videos"),
         Screen::Book => keys!("book"),
+        Screen::SettingsSystem if crate::apps_page::is_page(&m.navigation.filter) => keys!("apps"),
         Screen::SettingsSystem => keys!("service"),
         Screen::Battery => keys!("battery"),
         Screen::Sleep => keys!("sleep"),
@@ -860,6 +861,9 @@ fn title_for(m: &AppModel, screen: Screen, filter: &str) -> String {
             .into(),
         Screen::Videos => "Videos".into(),
         Screen::Book => "Audiobook".into(),
+        Screen::SettingsSystem if crate::apps_page::is_page(filter) => {
+            crate::apps_page::title(m, filter)
+        }
         Screen::SettingsSystem => "Service".into(),
         Screen::Battery => "Battery".into(),
         Screen::Sleep => "Sleep".into(),

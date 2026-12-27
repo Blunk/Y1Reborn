@@ -95,6 +95,7 @@ impl Runtime {
             e,
             Effect::None
                 | Effect::Platform(_)
+                | Effect::Apps(_)
                 | Effect::WifiPower
                 | Effect::WifiScan
                 | Effect::WifiConnect { .. }
@@ -134,6 +135,7 @@ impl Runtime {
                 self.model.playback = PlaybackState::Stopped;
             }
             Effect::CancelDownload => client::abort_download(),
+            Effect::Apps(request) => self.apps_request(request)?,
             Effect::Radio(request) => self.radio(request)?,
             Effect::LastFm(request) => self.lastfm_request(request)?,
             Effect::SetScrobbleLog(on) => {

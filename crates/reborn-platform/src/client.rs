@@ -33,7 +33,9 @@ use std::{
 
 const LIMIT: u64 = 1024 * 1024;
 const PROGRAM: &str = "/usr/sbin/y2-platform";
+use reborn_core::apps::{App, AppRequest, Apps};
 use y2p_contract::lenient;
+use y2p_contract::programs::{Place, Programs, Role};
 use y2p_contract::radio::FirmwareStatus;
 use y2p_contract::reports::{ReportPhase, ReportProgress};
 use y2p_contract::schema as schemas;
@@ -143,10 +145,11 @@ fn run(program: &str, args: &[&str], deadline: Duration, abortable: bool) -> Res
             }
             // Health exit 1 is valid evidence, not a transport failure.
             if !status.success() && value["schema"] != HEALTH_SCHEMA {
-                return Err(value["failure"]
-                    .as_str()
-                    .unwrap_or("operation_failed")
-                    .to_owned());
+                let refused = Refused::deserialize(&value).unwrap_or_default();
+                return Err(refused
+                    .failure
+                    .or(refused.reason)
+                    .unwrap_or_else(|| "operation_failed".to_owned()));
             }
             return Ok(value);
         }
@@ -167,6 +170,13 @@ fn run(program: &str, args: &[&str], deadline: Duration, abortable: bool) -> Res
         }
         thread::sleep(Duration::from_millis(20));
     }
+}
+
+/// Why the platform did not do it (an `app` command says `reason`).
+#[derive(Default, Deserialize)]
+struct Refused {
+    failure: Option<String>,
+    reason: Option<String>,
 }
 
 fn schema(value: Value, expected: &str) -> Result<Value, String> {
@@ -192,6 +202,7 @@ fn execute(task: PlatformTask) -> Reply {
                     snapshot.reports = call(&["report", "status"], 10)
                         .ok()
                         .and_then(|v| report_state(&v));
+                    snapshot.apps = apps();
                     Reply::Snapshot(Box::new(snapshot))
                 }
                 (Err(error), _) | (_, Err(error)) => Reply::Failed(task, friendly_error(&error)),
@@ -317,6 +328,73 @@ fn execute(task: PlatformTask) -> Reply {
             .map(|v| operation(&v))
             .map_err(|e| friendly_error(&e)),
     )
+}
+
+/// The other programs of the player; `None`: an older platform.
+pub fn apps() -> Option<Apps> {
+    let answer = call(&["app", "list"], 10).ok()?;
+    Some(apps_of(Programs::deserialize(&answer).ok()?))
+}
+
+/// `y2-platform app list` as the core type: every program but Reborn. One on a storage is listed
+/// while its version is not the installed one.
+fn apps_of(list: Programs) -> Apps {
+    let own = list.default_home;
+    Apps {
+        apps: list
+            .programs
+            .into_iter()
+            .filter(|p| Some(&p.id) != own.as_ref())
+            .filter(|p| p.from.is_none() || p.installed.as_ref() != Some(&p.version))
+            .map(|p| App {
+                id: p.id,
+                name: p.name,
+                version: p.version,
+                description: p.description.unwrap_or_default(),
+                home: p.role == Role::Home,
+                removable: p.place == Place::Installed,
+                from: p.from,
+                storage: match p.place {
+                    Place::Sd => "SD Card",
+                    _ => "Internal Storage",
+                },
+                installed: p.installed,
+            })
+            .collect(),
+        rejected: list
+            .rejected
+            .into_iter()
+            .map(|r| {
+                let folder = r.from.rsplit('/').next().unwrap_or_default().to_owned();
+                (folder, r.reason.replace('_', " "))
+            })
+            .collect(),
+        other_home: list.home.filter(|home| Some(home) != own.as_ref()),
+        failed: list.last_failure.map(|f| f.name),
+    }
+}
+
+/// Open, install or remove an app, or choose the home. An app that opens ends Reborn, so the answer
+/// may never come.
+pub fn app_request(request: &AppRequest) -> Result<(), String> {
+    let (args, seconds): ([&str; 4], u64) = match request {
+        AppRequest::Open(id) => (["app", "open", "--id", id], 15),
+        AppRequest::Home(id) => (["app", "home", "--id", id], 15),
+        AppRequest::Remove(id) => (["app", "remove", "--id", id], 60),
+        AppRequest::Install(from) => (["app", "install", "--from", from], 300),
+    };
+    call(&args, seconds).map(|_| ()).map_err(|reason| {
+        match reason.as_str() {
+            "no_space" => "Not enough free space on the player.",
+            "running" => "It is open right now.",
+            "update_check" => "The player is finishing an update. Try again in a few minutes.",
+            "busy" => "The player is busy. Try again in a moment.",
+            "not_installed" => "It isn't installed any more.",
+            "timeout" => "That took too long. Please try again.",
+            _ => "That didn't work. Please try again.",
+        }
+        .to_owned()
+    })
 }
 
 /// Run an error report task, then read the state it left.
@@ -968,6 +1046,7 @@ pub fn snapshot(status: &Value, caps: &Value) -> PlatformSnapshot {
         health: HealthLevel::Unknown,
         diagnostics: diagnostics(status, caps),
         reports: None,
+        apps: None,
         enabled,
     }
 }
@@ -1634,6 +1713,33 @@ mod contract_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn apps_are_every_program_but_reborn_and_new_versions_on_a_storage() {
+        let list = json!({"schema": "org.y2linux.programs/v1", "home": "shell",
+            "default_home": "reborn", "programs": [
+            {"id": "reborn", "name": "Reborn", "version": "1", "role": "home", "place": "image"},
+            {"id": "shell", "name": "Shell", "version": "1", "role": "home", "place": "installed"},
+            {"id": "maps", "name": "Maps", "version": "1", "role": "app", "place": "installed"},
+            {"id": "maps", "name": "Maps", "version": "1", "role": "app", "place": "sd",
+             "from": "/media/sd/Apps/maps", "installed": "1"},
+            {"id": "maps", "name": "Maps", "version": "2", "role": "app", "place": "internal",
+             "from": "/media/internal/Apps/maps", "installed": "1"}],
+            "rejected": [{"from": "/media/sd/Apps/x", "reason": "manifest_invalid"}]});
+        let apps = apps_of(Programs::deserialize(&list).unwrap());
+        let ids: Vec<_> = apps
+            .apps
+            .iter()
+            .map(|a| (a.id.as_str(), a.version.as_str()))
+            .collect();
+        assert_eq!(ids, [("shell", "1"), ("maps", "1"), ("maps", "2")]);
+        assert!(apps.apps[0].home && apps.apps[1].removable);
+        assert_eq!(apps.other_home.as_deref(), Some("shell"));
+        assert_eq!(
+            apps.rejected,
+            [("x".to_owned(), "manifest invalid".to_owned())]
+        );
+    }
 
     #[test]
     fn report_progress_is_read_from_the_platform_record() {

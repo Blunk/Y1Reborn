@@ -2039,6 +2039,43 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     );
     case!("46-service-menu", at(Screen::SettingsSystem, ""));
+    // Home > Apps (Y2Linux PROGRAMS-PLAN): the list, an installed app, one to install.
+    let apps = || {
+        let app = |id: &str, name: &str, about: &str, from: Option<&str>| reborn_core::apps::App {
+            id: id.into(),
+            name: name.into(),
+            version: "1.2".into(),
+            description: about.into(),
+            removable: from.is_none(),
+            from: from.map(str::to_owned),
+            storage: "SD Card",
+            ..Default::default()
+        };
+        Some(reborn_core::apps::Apps {
+            apps: vec![
+                app("hello", "Hello", "A number the wheel turns.", None),
+                app(
+                    "chess",
+                    "Chess",
+                    "Play against the player.",
+                    Some("/media/sd/Apps/chess"),
+                ),
+            ],
+            rejected: vec![("maps".into(), "manifest invalid".into())],
+            ..Default::default()
+        })
+    };
+    for (name, filter) in [
+        ("46b-apps", "apps"),
+        ("46c-app-installed", "apps:id:hello"),
+        ("46d-app-to-install", "apps:from:/media/sd/Apps/chess"),
+        ("46e-app-remove", "apps:remove:hello"),
+    ] {
+        case!(name, at(Screen::SettingsSystem, filter), move |_, m| {
+            m.platform.snapshot.apps = apps();
+        });
+    }
+    case!("46f-apps-none", at(Screen::SettingsSystem, "apps"));
     case!("47-diagnostics", at(Screen::Diagnostics, ""));
     case!(
         "48-sd-removed-now-playing",

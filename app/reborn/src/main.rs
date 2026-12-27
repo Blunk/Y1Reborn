@@ -308,6 +308,8 @@ struct Runtime {
     platform: Option<client::Client>,
     /// A refresh (not a user operation) is in flight.
     platform_refresh_pending: bool,
+    /// The answer of a running apps request, or the list asked for at the start.
+    apps_reply: Option<runtime::AppReply>,
     platform_observed: bool,
     /// "Internal Storage is ready" was said this start.
     announced_setup: bool,

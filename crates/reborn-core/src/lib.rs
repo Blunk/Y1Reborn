@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 pub mod albums;
+pub mod apps;
 pub use buttons::{NowPlayingWheel, ScreenOffButtons};
 pub mod books;
 pub mod buttons;
@@ -844,6 +845,8 @@ pub struct PlatformState {
     pub download: Option<platform::DownloadLive>,
     /// Live progress of a report the owner is sending or saving.
     pub report: Option<platform::ReportLive>,
+    /// The platform is opening, installing or removing an app.
+    pub apps_busy: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -1746,6 +1749,8 @@ pub enum Effect {
     SetHomeShown(String, bool),
     /// Stop the update download in progress (Cancel on the update screen).
     CancelDownload,
+    /// Open, install, remove an app or choose the home (Home > Apps).
+    Apps(apps::AppRequest),
     QueueRemove(usize),
     QueueMove {
         index: usize,

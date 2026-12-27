@@ -296,6 +296,7 @@ pub(crate) fn run() -> Result<(), String> {
             Some(client::Client::spawn().map_err(|e| e.to_string())?)
         },
         platform_refresh_pending: false,
+        apps_reply: Some(crate::runtime::list_apps()),
         platform_observed: false,
         announced_setup: false,
         asked_reports: false,
@@ -1120,6 +1121,7 @@ impl MainLoop {
     /// The platform snapshot and tasks, and the live update download and report records.
     fn platform(&mut self, rt: &mut Runtime) {
         rt.poll_platform();
+        rt.poll_apps();
         if rt.platform_observed && !self.initial_platform_ready {
             self.initial_platform_ready = true;
             self.log.emit(

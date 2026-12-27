@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod accent;
+mod apps_page;
 pub mod art;
 mod boot;
 mod buttons_page;
@@ -116,7 +117,7 @@ type GenreTotals = Option<(
     HashMap<(String, String), AlbumTotal>,
 )>;
 /// Library stamp and whether it holds a book and a film on the player.
-type ShelvesCache = Option<((usize, usize), (bool, bool))>;
+type ShelvesCache = Option<((usize, usize), reborn_core::home::Shelves)>;
 /// Library stamp, the playing song's id and source, and its library index.
 type PlayingIndex = Option<((usize, usize), i64, String, Option<usize>)>;
 
