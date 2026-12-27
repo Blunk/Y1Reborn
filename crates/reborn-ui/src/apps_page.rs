@@ -75,7 +75,7 @@ fn list(m: &AppModel) -> Page {
         row(&app.name, &key, note).with_kind(RowKind::Chevron)
     }));
     rows.extend(apps.rejected.iter().map(|(folder, why)| {
-        let mut row = row(folder, "app_rejected", format!("Can't be used · {why}"));
+        let mut row = row(folder, "app_rejected", why.clone());
         row.enabled = false;
         row
     }));

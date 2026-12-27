@@ -366,11 +366,21 @@ fn apps_of(list: Programs) -> Apps {
             .into_iter()
             .map(|r| {
                 let folder = r.from.rsplit('/').next().unwrap_or_default().to_owned();
-                (folder, r.reason.replace('_', " "))
+                (folder, unusable(&r.reason).to_owned())
             })
             .collect(),
         other_home: list.home.filter(|home| Some(home) != own.as_ref()),
         failed: list.last_failure.map(|f| f.name),
+    }
+}
+
+/// Why a folder in `Apps` can't be used, short enough for its row.
+fn unusable(reason: &str) -> &'static str {
+    match reason {
+        "needs_newer_player" => "Needs an update",
+        "no_program_file" => "Program missing",
+        "part_of_the_system" => "Name is taken",
+        _ => "Damaged",
     }
 }
 
@@ -1737,7 +1747,7 @@ mod tests {
         assert_eq!(apps.other_home.as_deref(), Some("shell"));
         assert_eq!(
             apps.rejected,
-            [("x".to_owned(), "manifest invalid".to_owned())]
+            [("x".to_owned(), "Damaged".to_owned())]
         );
     }
 
