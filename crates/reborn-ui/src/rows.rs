@@ -105,6 +105,7 @@ impl Ui {
         self.catalog.borrow_mut().clear();
         self.shelves.set(None);
         *self.playing_index.borrow_mut() = None;
+        self.book_page.take();
     }
     /// The catalog for this screen, with the playlists the search looks
     /// through as Playlists lists them (refreshed when they change).
@@ -162,6 +163,8 @@ impl Ui {
             self.with_book_rows(m, tracks, <[Item]>::len)
         } else if m.screen == Screen::Videos {
             self.with_video_rows(tracks, <[Item]>::len)
+        } else if m.screen == Screen::Book {
+            views_books::page_len(self, m, tracks)
         } else {
             self.rows(m, tracks).len()
         }
@@ -220,6 +223,8 @@ impl Ui {
             self.with_book_rows(m, tracks, |rows| rows.get(index).cloned())
         } else if m.screen == Screen::Videos {
             self.with_video_rows(tracks, |rows| rows.get(index).cloned())
+        } else if m.screen == Screen::Book {
+            views_books::page_window(self, m, tracks, index, 1).pop()
         } else {
             self.rows(m, tracks).get(index).cloned()
         }
@@ -243,6 +248,8 @@ impl Ui {
             self.with_book_rows(m, tracks, |rows| {
                 rows.iter().skip(offset).take(count).cloned().collect()
             })
+        } else if m.screen == Screen::Book {
+            views_books::page_window(self, m, tracks, offset, count)
         } else if m.screen == Screen::Videos {
             self.with_video_rows(tracks, |rows| {
                 rows.iter().skip(offset).take(count).cloned().collect()

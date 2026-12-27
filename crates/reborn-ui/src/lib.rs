@@ -555,6 +555,8 @@ pub struct Ui {
     /// The Audiobooks rows, kept until the library, a book's progress, the chapters known or the
     /// playing book change (Y2Reborn #27: rebuilt several times a frame they made the list crawl).
     book_rows: RefCell<Option<views_books::BookRowsCache>>,
+    /// The open book page's chapters.
+    book_page: RefCell<views_books::PageCache>,
     /// The Videos rows, kept until the library changes: made with every film sorted by title,
     /// they were made again for each count and window, three times a frame while the list glides.
     video_rows: RefCell<Option<views_videos::RowsCache>>,
