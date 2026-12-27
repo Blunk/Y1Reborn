@@ -1745,10 +1745,7 @@ mod tests {
         assert_eq!(ids, [("shell", "1"), ("maps", "1"), ("maps", "2")]);
         assert!(apps.apps[0].home && apps.apps[1].removable);
         assert_eq!(apps.other_home.as_deref(), Some("shell"));
-        assert_eq!(
-            apps.rejected,
-            [("x".to_owned(), "Damaged".to_owned())]
-        );
+        assert_eq!(apps.rejected, [("x".to_owned(), "Damaged".to_owned())]);
     }
 
     #[test]
