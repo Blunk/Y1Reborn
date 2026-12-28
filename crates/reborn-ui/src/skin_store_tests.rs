@@ -1,5 +1,6 @@
 use super::*;
 use crate::skin::SkinInfo;
+use crate::WifiStatus;
 use reborn_core::skin_store::StoreWork;
 use reborn_core::Action;
 use reborn_graphics::Tex;
@@ -136,8 +137,6 @@ fn what_cannot_be_done_says_why() {
     assert!(page(&ui, &m).status.unwrap().contains("Needs Reborn 9.9"));
     ui.store.skins[1].needs = None;
     ui.wifi.status = WifiStatus::Disconnected;
-    assert!(!ui.rows(&m, &[])[0].enabled);
-    assert!(page(&ui, &m).status.unwrap().contains("Wi-Fi"));
     ui.store.own[1].withdrawn = Some("copied pictures".into());
     m.navigation.filter = "skins:id:mine".into();
     assert!(page(&ui, &m).status.unwrap().contains("copied pictures"));
@@ -147,6 +146,26 @@ fn what_cannot_be_done_says_why() {
     ui.wifi.status = WifiStatus::Connected("home".into());
     ui.store.list = StoreList::Failed("no answer".into());
     assert_eq!(keys(&ui, &m), ["skin_store".to_owned()]);
+}
+
+#[test]
+fn without_wifi_the_way_there_stands_in_place_of_the_download() {
+    let (mut ui, mut m) = player();
+    ui.wifi.status = WifiStatus::Disconnected;
+    select(&mut ui, &mut m, STORE);
+    assert_eq!(keys(&ui, &m)[0], "wifi");
+    select(&mut ui, &mut m, "skins:id:neon");
+    assert_eq!(keys(&ui, &m), ["wifi", "skins:pictures:neon"]);
+    select(&mut ui, &mut m, "wifi");
+    assert_eq!(m.screen, Screen::Wifi);
+    // Connected, and back on the skin's page.
+    ui.wifi.status = WifiStatus::Connected("home".into());
+    ui.model_action(&mut m, Action::Back);
+    assert_eq!(keys(&ui, &m)[0], "skin_get:neon");
+    // What is on the player needs no Wi-Fi.
+    ui.wifi.status = WifiStatus::Disconnected;
+    m.navigation.filter = "skins:id:hand".into();
+    assert!(!keys(&ui, &m).contains(&"wifi".into()));
 }
 
 #[test]

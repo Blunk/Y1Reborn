@@ -102,7 +102,12 @@ fn mark(c: &mut Canvas, ui: &Ui, row: &Item, cy: f32) {
     let store = row.key.strip_prefix(ABOUT);
     let own = row.key.strip_prefix("theme_set:");
     let Some(id) = store.or(own) else {
-        c.icon(Icon::Download, 37., cy, 22., ui.accent());
+        let icon = if row.key == "wifi" {
+            Icon::Wifi
+        } else {
+            Icon::Download
+        };
+        c.icon(icon, 37., cy, 22., ui.accent());
         return;
     };
     let (bg, tint) = swatch(ui, id);

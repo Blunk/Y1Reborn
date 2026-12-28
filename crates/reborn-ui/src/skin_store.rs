@@ -1,7 +1,7 @@
 //! Get Skins and each skin's own page (docs/SKIN-STORE.md). Pages of `Screen::Theme` with a filter,
 //! drawn by Reborn itself in every skin (`views_store`).
 use crate::pages::{row, Page};
-use crate::{RowKind, Ui, WifiStatus};
+use crate::{RowKind, Ui};
 use reborn_core::skin_store::{Offer, OwnSkin, StoreList, StoreRequest, StoreSkin};
 use reborn_core::{AppModel, Effect, Screen};
 
@@ -127,12 +127,18 @@ fn list(ui: &Ui, m: &AppModel) -> Page {
         };
         row(&skin.name, &format!("{ABOUT}{}", skin.id), note).with_kind(RowKind::Chevron)
     });
-    let mut page = Page::rows(rows.collect());
+    let offline = (!ui.online()).then(|| connect("New skins and pictures need it"));
+    let mut page = Page::rows(offline.into_iter().chain(rows).collect());
     page.status = match &store.list {
         StoreList::Failed(why) => Some(why.clone()),
         _ => None,
     };
     page
+}
+
+/// Without Wi-Fi the way there stands where the download would.
+fn connect(why: &str) -> crate::Item {
+    row("Connect to Wi-Fi", "wifi", why).with_kind(RowKind::Chevron)
 }
 
 fn size(bytes: u64) -> String {
@@ -156,8 +162,11 @@ fn getting(ui: &Ui, skin: &StoreSkin, own: Option<&OwnSkin>) -> Option<crate::It
         Offer::Update if own.is_some_and(|o| o.edited) => ("Update", format!("{REPLACE}{id}")),
         Offer::Update => ("Update", format!("skin_get:{id}")),
     };
+    if skin.needs.is_none() && !ui.online() {
+        return Some(connect("To download it"));
+    }
     let mut item = row(label, &key, size(skin.size));
-    item.enabled = ui.store.work.is_none() && skin.needs.is_none() && ui.online();
+    item.enabled = ui.store.work.is_none() && skin.needs.is_none();
     Some(item)
 }
 
@@ -197,11 +206,6 @@ fn about(ui: &Ui, m: &AppModel, id: &str) -> Page {
             Some(format!(
                 "Needs Reborn {needs}. Update in Settings › Software Update."
             ))
-        })
-        .or_else(|| {
-            let offline = !matches!(ui.wifi.status, WifiStatus::Connected(_)) && !ui.online();
-            let wanted = skin.is_some_and(|s| ui.store.offer(s) != Offer::Have);
-            (offline && wanted).then(|| "Connect to Wi-Fi to download it.".into())
         });
     page
 }

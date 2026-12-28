@@ -22,6 +22,9 @@ static FOLDERS: Mutex<()> = Mutex::new(());
 
 type Picture = ((String, usize), Option<(u32, u32, Vec<u8>)>);
 
+/// Wi-Fi that came back, or a server that was busy: the open page's picture is tried again.
+const RETRY: Duration = Duration::from_secs(5);
+
 #[derive(Default)]
 pub(crate) struct SkinStore {
     catalog: Option<Catalog>,
@@ -30,8 +33,8 @@ pub(crate) struct SkinStore {
     own: Option<Receiver<(Vec<OwnSkin>, Option<Catalog>)>>,
     work: Option<Work>,
     picture: Option<Receiver<Picture>>,
-    /// The picture that couldn't be had; not asked for again while it stays wanted.
-    failed: Option<(String, usize)>,
+    /// The picture that couldn't be had, and when: asked for again after a while (`RETRY`).
+    failed: Option<((String, usize), Instant)>,
     /// The skin in use was looked after at this start (`tend_skins`).
     tended: bool,
 }
@@ -468,7 +471,7 @@ impl Runtime {
                     self.ui.store.picture = Some(what);
                     self.dirty.mark_render();
                 } else {
-                    self.skin_store.failed = Some(what);
+                    self.skin_store.failed = Some((what, Instant::now()));
                 }
             }
         }
@@ -481,8 +484,12 @@ impl Runtime {
             }
             return;
         };
-        let there = [&self.ui.store.picture, &self.skin_store.failed];
-        if there.contains(&&Some(wanted.clone())) || self.skin_store.picture.is_some() {
+        let online = self.ui.online() || self.headless;
+        let failed = self.skin_store.failed.as_ref();
+        let wait =
+            failed.is_some_and(|(what, at)| *what == wanted && (!online || at.elapsed() < RETRY));
+        let there = self.ui.store.picture.as_ref() == Some(&wanted);
+        if there || wait || self.skin_store.picture.is_some() {
             return;
         }
         let entry = self
