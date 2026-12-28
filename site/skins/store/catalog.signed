@@ -1,8 +1,110 @@
-y2reborn-skins/1 skins-2026-a b47b0e9e77a92a23b72e14f0d009dcc68ecf232c0d599f071547b579d3f048020b17eb0764051a5fa7d22e35b8886cff9c39341c5367000e8b0544e50a025e04
+y2reborn-skins/1 skins-2026-a 6c774f06e6d07abc73020d0b23b6afb72326044fa577f14126096d209d26f6a2f9da4bed52f37f0560b29a50060f14f2bf6be65e287c91a192d4beb02a8adf07
 {
  "schema": 1,
- "serial": 1798490382,
+ "serial": 1798493853,
  "skins": [
+  {
+   "id": "adwaita-blue",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "adwaita-blue/1-skin-32f59b59.tar.gz",
+   "sha256": "32f59b596b2cda38a1ab7f3ffa96a93e54fd2120fa1f89dd603b69b435cc10af",
+   "size": 135838,
+   "unpacked": 246564,
+   "zip": "adwaita-blue/1-skin-9d0ab37c.zip",
+   "pictures": [
+    {
+     "path": "adwaita-blue/1-now-playing-4eca4fb0.webp",
+     "sha256": "4eca4fb0c50375670a5dba2d7f1a826d08f401552c62c8c72d88382257b7dce5",
+     "label": "Now Playing"
+    },
+    {
+     "path": "adwaita-blue/1-home-0f42e4ad.webp",
+     "sha256": "0f42e4adf60ae2aec84a68fcdce66458eec053ce617aefac6090bb4fe47d582f",
+     "label": "Home"
+    },
+    {
+     "path": "adwaita-blue/1-songs-8558316e.webp",
+     "sha256": "8558316e8da7ad6c0be6846498bd7c1fb5f83b667e762ca775a4b0e48435a26e",
+     "label": "Songs"
+    },
+    {
+     "path": "adwaita-blue/1-cover-flow-7f6684a4.webp",
+     "sha256": "7f6684a49b10ec89d0ae29f6baab3fa7b26708033d7be3de00d19ad7fe5f03f4",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "adwaita-blue/1-settings-54911875.webp",
+     "sha256": "54911875273a89c6efe4c7200e41972d1a90d76c1c9226c759a0203d10769315",
+     "label": "Settings"
+    }
+   ],
+   "name": "Adwaita Blue",
+   "author": "Claude for Scott",
+   "description": "A GNOME desktop in deep blue: black top bar with Activities, light header bars, a blue wallpaper and an overview home.",
+   "version": "1.2",
+   "license": "CC0-1.0, fonts OFL-1.1",
+   "needs": "",
+   "tags": [
+    "light"
+   ],
+   "swatch": [
+    "#FAFAFA",
+    "#3584E4"
+   ]
+  },
+  {
+   "id": "ambiance-12",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "ambiance-12/1-skin-229587a3.tar.gz",
+   "sha256": "229587a385cae273ab2313da373ef63af13c314e5c40fcaed39b70f558204ad5",
+   "size": 156663,
+   "unpacked": 277042,
+   "zip": "ambiance-12/1-skin-584bbb97.zip",
+   "pictures": [
+    {
+     "path": "ambiance-12/1-now-playing-7881ab3a.webp",
+     "sha256": "7881ab3a22118ca6cbe02c502dbdf87d8984e5b281ffadd6c2e5453f0b2a2ddb",
+     "label": "Now Playing"
+    },
+    {
+     "path": "ambiance-12/1-home-5870de2d.webp",
+     "sha256": "5870de2dea45b0d3cf5f07b3042b91bbe61ee69a44acc6b588e04bd9b933b3f5",
+     "label": "Home"
+    },
+    {
+     "path": "ambiance-12/1-songs-d2721af7.webp",
+     "sha256": "d2721af746c16a270ae2abff3185f4c16652657bfe34de3c37ef13823aee3b2d",
+     "label": "Songs"
+    },
+    {
+     "path": "ambiance-12/1-cover-flow-d5baaab5.webp",
+     "sha256": "d5baaab53192fe663f24425666f9772f7406312aed5273b80a9e8d2e6f81ecc9",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "ambiance-12/1-settings-8a482ba4.webp",
+     "sha256": "8a482ba416e9c6f9a893f98a5f696e66e1852e7dbe229ade2f4b995806060896",
+     "label": "Settings"
+    }
+   ],
+   "name": "Ambiance 12",
+   "author": "Claude for Scott",
+   "description": "A Unity-style desktop: dark top panel, a launcher on the left, the Dash on an aubergine wallpaper, and orange highlights.",
+   "version": "1.1",
+   "license": "CC0-1.0, fonts OFL-1.1",
+   "needs": "",
+   "tags": [
+    "light"
+   ],
+   "swatch": [
+    "#F2F1F0",
+    "#E95420"
+   ]
+  },
   {
    "id": "big-type",
    "revision": 1,
@@ -53,6 +155,162 @@ y2reborn-skins/1 skins-2026-a b47b0e9e77a92a23b72e14f0d009dcc68ecf232c0d599f0715
    "swatch": [
     "#000000",
     "#FFD600"
+   ]
+  },
+  {
+   "id": "blades-360",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "blades-360/1-skin-326b2731.tar.gz",
+   "sha256": "326b27312062f2d48431c1c096c70868842b6601e557476e00e84ce5cc2a7d20",
+   "size": 129077,
+   "unpacked": 238157,
+   "zip": "blades-360/1-skin-a5adf6b8.zip",
+   "pictures": [
+    {
+     "path": "blades-360/1-now-playing-73893636.webp",
+     "sha256": "738936368c020ae52e3e2450ba01a794f2029873e682db4b9d590099fc976ac5",
+     "label": "Now Playing"
+    },
+    {
+     "path": "blades-360/1-home-4948e4fa.webp",
+     "sha256": "4948e4faba5bb14bb2392e6396000a88e614777e22f3d8faaaf6328ed31da388",
+     "label": "Home"
+    },
+    {
+     "path": "blades-360/1-songs-0d227deb.webp",
+     "sha256": "0d227deba097f3af363d8806ae355c8225f1ce01ec75a17d2ad0d90dd589bdc0",
+     "label": "Songs"
+    },
+    {
+     "path": "blades-360/1-cover-flow-3abf2329.webp",
+     "sha256": "3abf2329c6c095486b1cf2ee5a6249887a2f4b57accae49f8e056c9c6acaed60",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "blades-360/1-settings-60e7b2d2.webp",
+     "sha256": "60e7b2d2658f371c04df464fe9817ce4274f8dc314a24a6c5557c8197f516224",
+     "label": "Settings"
+    }
+   ],
+   "name": "Blades 360",
+   "author": "Claude for Scott",
+   "description": "A blades-style console dashboard: coloured tabs along the top, a bright white page, green highlights and A/B hints.",
+   "version": "1.1",
+   "license": "CC0-1.0, fonts OFL-1.1",
+   "needs": "",
+   "tags": [
+    "game",
+    "light"
+   ],
+   "swatch": [
+    "#F4F6F7",
+    "#3F8A1E"
+   ]
+  },
+  {
+   "id": "bsd-fvwm",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "bsd-fvwm/1-skin-b1f3ec25.tar.gz",
+   "sha256": "b1f3ec2582209959a18e77c1efea5250e9061b15b244197bd0370476546655b9",
+   "size": 69458,
+   "unpacked": 228682,
+   "zip": "bsd-fvwm/1-skin-50177bd8.zip",
+   "pictures": [
+    {
+     "path": "bsd-fvwm/1-now-playing-8cce5ad4.webp",
+     "sha256": "8cce5ad42a65ef152db1f3d4591aa79c4da6811d35c3202fe274b0e0b433b742",
+     "label": "Now Playing"
+    },
+    {
+     "path": "bsd-fvwm/1-home-a1e9a6ef.webp",
+     "sha256": "a1e9a6ef39351d89235b734ec968a616d81a3bb5c2b83f50df5cc776ce34dbff",
+     "label": "Home"
+    },
+    {
+     "path": "bsd-fvwm/1-songs-0d9d7694.webp",
+     "sha256": "0d9d7694c02140c9b3faa9668e374ffe3c7a4073ad51f83c8a49baa6017c67a0",
+     "label": "Songs"
+    },
+    {
+     "path": "bsd-fvwm/1-cover-flow-d9651c43.webp",
+     "sha256": "d9651c437cd92f3ba75db0a76bb820ac5bd6d3a19cd534d569856a824d15bfd4",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "bsd-fvwm/1-settings-4b349efd.webp",
+     "sha256": "4b349efde4574ff58f1ff455da3294fb0af1ddcb9c429d2ac4e5f5f50222b080",
+     "label": "Settings"
+    }
+   ],
+   "name": "BSD fvwm",
+   "author": "Claude for Scott",
+   "description": "The classic OpenBSD X desktop: fvwm frames with mauve title bars, the grey X stipple, black-on-white xterms and an FvwmButtons bar.",
+   "version": "1.1",
+   "license": "CC0-1.0, fonts OFL-1.1 and X11",
+   "needs": "",
+   "tags": [
+    "retro",
+    "light"
+   ],
+   "swatch": [
+    "#FFFFFF",
+    "#C06077"
+   ]
+  },
+  {
+   "id": "bsd-installer",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "bsd-installer/1-skin-9d20d7d9.tar.gz",
+   "sha256": "9d20d7d9f6070565546aa29a04f5810a41ffcb71da04f8b37bb5224b12bb7a6b",
+   "size": 33147,
+   "unpacked": 103745,
+   "zip": "bsd-installer/1-skin-0ef58da9.zip",
+   "pictures": [
+    {
+     "path": "bsd-installer/1-now-playing-5f683129.webp",
+     "sha256": "5f6831291269671d9533ffc9c5e4aec5e58674087415223ae92c91d6f9df3713",
+     "label": "Now Playing"
+    },
+    {
+     "path": "bsd-installer/1-home-850bb8ae.webp",
+     "sha256": "850bb8ae3fc6783ab4403512d3526830534fb5631f7f0d9109efe5f53c027fbc",
+     "label": "Home"
+    },
+    {
+     "path": "bsd-installer/1-songs-9543ee67.webp",
+     "sha256": "9543ee67cb4e4fe4fb0072a313a1eb0fef33d690f3475fdeb994dcd4489f1f02",
+     "label": "Songs"
+    },
+    {
+     "path": "bsd-installer/1-cover-flow-ae1644fc.webp",
+     "sha256": "ae1644fc6c17d0cdb5b1a1dc7e34d1d3c6b55b6e7b8110dc6ab56ad9c2a5745b",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "bsd-installer/1-settings-fabba438.webp",
+     "sha256": "fabba4384e95683744a6b75694d363c27303e9f867d133e948d0eeafb6af634f",
+     "label": "Settings"
+    }
+   ],
+   "name": "BSD Installer",
+   "author": "Claude for Scott",
+   "description": "A text-mode installer on a VGA blue console: grey dialog boxes with drop shadows, reverse-video menus, [X] check boxes and a progress gauge.",
+   "version": "1.1",
+   "license": "CC0-1.0, fonts OFL-1.1",
+   "needs": "",
+   "tags": [
+    "retro",
+    "dark"
+   ],
+   "swatch": [
+    "#0000AA",
+    "#00AAAA"
    ]
   },
   {
@@ -160,6 +418,58 @@ y2reborn-skins/1 skins-2026-a b47b0e9e77a92a23b72e14f0d009dcc68ecf232c0d599f0715
    ]
   },
   {
+   "id": "cde-motif",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "cde-motif/1-skin-7fa6c7ca.tar.gz",
+   "sha256": "7fa6c7ca5722b883f338d835b7523fa3d820c4e7ee03bc385bf8ee4481c7c903",
+   "size": 90178,
+   "unpacked": 333274,
+   "zip": "cde-motif/1-skin-f90cd986.zip",
+   "pictures": [
+    {
+     "path": "cde-motif/1-now-playing-f37131ef.webp",
+     "sha256": "f37131ef0c3842dd5124acf05ab31528608339aa0aa69857008dab44f7d12d70",
+     "label": "Now Playing"
+    },
+    {
+     "path": "cde-motif/1-home-248b3943.webp",
+     "sha256": "248b3943c8e3b1cc0b7b52b701df13cb1ff3ceb937b72bf82bc33a9a815bd79b",
+     "label": "Home"
+    },
+    {
+     "path": "cde-motif/1-songs-fdb0305d.webp",
+     "sha256": "fdb0305d8073b66a86d262851ff411e1023b80e231b5773dd8863f1c667b9cb5",
+     "label": "Songs"
+    },
+    {
+     "path": "cde-motif/1-cover-flow-30f1c77f.webp",
+     "sha256": "30f1c77f62f7440e5747da337fc16ca37bab54defd69be78f83a07eb76201710",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "cde-motif/1-settings-0f0eede5.webp",
+     "sha256": "0f0eede5e15a41d8ae4786cc9a1fff5f238ffb0fbfb95ea5ba6db98814e83210",
+     "label": "Settings"
+    }
+   ],
+   "name": "CDE Motif",
+   "author": "Claude for Scott",
+   "description": "Classic commercial UNIX: Motif windows in steel blue and grey, a patterned backdrop, and the CDE Front Panel with workspaces One to Four.",
+   "version": "1.2",
+   "license": "CC0-1.0, fonts OFL-1.1 and X11",
+   "needs": "",
+   "tags": [
+    "retro",
+    "light"
+   ],
+   "swatch": [
+    "#AEB2C3",
+    "#8394B8"
+   ]
+  },
+  {
    "id": "classic",
    "revision": 1,
    "added": "2026-12-28",
@@ -264,6 +574,57 @@ y2reborn-skins/1 skins-2026-a b47b0e9e77a92a23b72e14f0d009dcc68ecf232c0d599f0715
    ]
   },
   {
+   "id": "flat-10",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "flat-10/1-skin-b04456e4.tar.gz",
+   "sha256": "b04456e435816146aba2be7a0fb502967258c156b39a1850ceadda50106e0218",
+   "size": 145172,
+   "unpacked": 260929,
+   "zip": "flat-10/1-skin-3d8e9b60.zip",
+   "pictures": [
+    {
+     "path": "flat-10/1-now-playing-cb8fba44.webp",
+     "sha256": "cb8fba445b1f0a7087814935be28da0298c0a987cdca194de727f8a81d86b27e",
+     "label": "Now Playing"
+    },
+    {
+     "path": "flat-10/1-home-b8665a37.webp",
+     "sha256": "b8665a3756099e3c41df3e1cbd6105d9342643544e7b6bc467b360de9cbcec97",
+     "label": "Home"
+    },
+    {
+     "path": "flat-10/1-songs-275034ef.webp",
+     "sha256": "275034ef0108931c006b35118f4ebe95475f8775e91519f3ca281f38837d2e19",
+     "label": "Songs"
+    },
+    {
+     "path": "flat-10/1-cover-flow-75a4d7d6.webp",
+     "sha256": "75a4d7d6e6901d1becfe0729be203a668c0c0e1baf7d89c50aa7067ddfce09ab",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "flat-10/1-settings-185d1968.webp",
+     "sha256": "185d196836f181ea7c2777631944fa0f2da50180c9d21ca03190493c24c9e879",
+     "label": "Settings"
+    }
+   ],
+   "name": "Flat 10",
+   "author": "Claude for Scott",
+   "description": "Flat white title bars, a dark taskbar with a search box, a dark Start menu with tiles, and a blue accent.",
+   "version": "1.2",
+   "license": "CC0-1.0, fonts OFL-1.1",
+   "needs": "",
+   "tags": [
+    "light"
+   ],
+   "swatch": [
+    "#FFFFFF",
+    "#0078D7"
+   ]
+  },
+  {
    "id": "gilded-grove",
    "revision": 1,
    "added": "2026-12-28",
@@ -313,6 +674,162 @@ y2reborn-skins/1 skins-2026-a b47b0e9e77a92a23b72e14f0d009dcc68ecf232c0d599f0715
    "swatch": [
     "#0E1F1A",
     "#E3B54A"
+   ]
+  },
+  {
+   "id": "glass-7",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "glass-7/1-skin-7e2086b8.tar.gz",
+   "sha256": "7e2086b889501504dffaca597850bfec6af275fa5e0f21c9692c85ab48a760f9",
+   "size": 172182,
+   "unpacked": 293400,
+   "zip": "glass-7/1-skin-644be62a.zip",
+   "pictures": [
+    {
+     "path": "glass-7/1-now-playing-d0abdc7d.webp",
+     "sha256": "d0abdc7df288e3477cb54fd9fb184197df65902f6dced57fc19db3d16c37ef4b",
+     "label": "Now Playing"
+    },
+    {
+     "path": "glass-7/1-home-626b53af.webp",
+     "sha256": "626b53afe3497846e8666dfa05aaf3407fa03955569d396c5acd0b6eae60ffc2",
+     "label": "Home"
+    },
+    {
+     "path": "glass-7/1-songs-cadefe7a.webp",
+     "sha256": "cadefe7a69f8b5e52072341d7194793fc2cca5238cab9c4a39fc2e0de7103c49",
+     "label": "Songs"
+    },
+    {
+     "path": "glass-7/1-cover-flow-4367b8d0.webp",
+     "sha256": "4367b8d0b8bc48db2ea77c7eec51bb87f8a0bdb53be5c76cff530db1580f9594",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "glass-7/1-settings-88dd443c.webp",
+     "sha256": "88dd443c70be4e9cdf3076d212dc7dc563f82c0f844ef148c2d01df9b21a7c42",
+     "label": "Settings"
+    }
+   ],
+   "name": "Glass 7",
+   "author": "Claude for Scott",
+   "description": "Sky-blue glass title bars, a blue orb on a glass taskbar, a glowing blue wallpaper, and green progress bars.",
+   "version": "1.2",
+   "license": "CC0-1.0, fonts OFL-1.1",
+   "needs": "",
+   "tags": [
+    "retro",
+    "light"
+   ],
+   "swatch": [
+    "#FFFFFF",
+    "#3C8CE0"
+   ]
+  },
+  {
+   "id": "glass-vista",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "glass-vista/1-skin-21c649a7.tar.gz",
+   "sha256": "21c649a7026a15ec38ae0eaf8dc0c2fb775d86ea903872577be14b1e64d2c525",
+   "size": 169611,
+   "unpacked": 288669,
+   "zip": "glass-vista/1-skin-e504388f.zip",
+   "pictures": [
+    {
+     "path": "glass-vista/1-now-playing-b96aa274.webp",
+     "sha256": "b96aa2747f0276b16a05662c42f830d850f927770ef200c3e1b0d1e3103d8a75",
+     "label": "Now Playing"
+    },
+    {
+     "path": "glass-vista/1-home-090248a1.webp",
+     "sha256": "090248a1dc3ff46bc45c83ac97db79abd6017b3bf21592701e18a18396f4cdf9",
+     "label": "Home"
+    },
+    {
+     "path": "glass-vista/1-songs-917b6060.webp",
+     "sha256": "917b6060f725835a3d1f4bd5745390cf33a2b7e73a1c15c847b1920ee36a99ba",
+     "label": "Songs"
+    },
+    {
+     "path": "glass-vista/1-cover-flow-54801ea0.webp",
+     "sha256": "54801ea0740aa0a684a1826cc2fe0217350a682a694218b9644e2c24ba16646f",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "glass-vista/1-settings-ff6b9e6e.webp",
+     "sha256": "ff6b9e6e2aabe267524a22c2e9b2b0e578b68752f62a9612ffd0dcbe3dc175ec",
+     "label": "Settings"
+    }
+   ],
+   "name": "Glass Vista",
+   "author": "Claude for Scott",
+   "description": "Black glass title bars, a glowing orb on a black taskbar, an aurora wallpaper with a sidebar, and green progress bars.",
+   "version": "1.2",
+   "license": "CC0-1.0, fonts OFL-1.1",
+   "needs": "",
+   "tags": [
+    "retro",
+    "light"
+   ],
+   "swatch": [
+    "#FFFFFF",
+    "#3399FF"
+   ]
+  },
+  {
+   "id": "green-orb",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "green-orb/1-skin-616d771e.tar.gz",
+   "sha256": "616d771e70d34745b4b5db1f06161f9c8ded658290a788a7f5c559c9a4946863",
+   "size": 243251,
+   "unpacked": 387525,
+   "zip": "green-orb/1-skin-8457d23b.zip",
+   "pictures": [
+    {
+     "path": "green-orb/1-now-playing-fce4037d.webp",
+     "sha256": "fce4037d0831791072d668359589e5536302dcede2c271ffeca4b26c41b2cf5e",
+     "label": "Now Playing"
+    },
+    {
+     "path": "green-orb/1-home-ec910700.webp",
+     "sha256": "ec9107004dcfb3dcf115e767b6c233ae34981933a42126b50161b8987e4d0694",
+     "label": "Home"
+    },
+    {
+     "path": "green-orb/1-songs-38056e88.webp",
+     "sha256": "38056e88b25d1e9d8d5344d016d46eaf5a3aa8ca5fa8cfd83b8962b87db2ace2",
+     "label": "Songs"
+    },
+    {
+     "path": "green-orb/1-cover-flow-fcec7baa.webp",
+     "sha256": "fcec7baa3584a1b2c65b24635bb19d8408ce1e99632c50ac8344d6729fa07d75",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "green-orb/1-settings-28ff75da.webp",
+     "sha256": "28ff75da2ddff11531fdb82db159c9d0064d6911e32866284e9a20d753a3576e",
+     "label": "Settings"
+    }
+   ],
+   "name": "Green Orb",
+   "author": "Claude for Scott",
+   "description": "A console dashboard in glowing green: a pulsing orb, tendrils of light on black, and green pill-shaped buttons.",
+   "version": "1.1",
+   "license": "CC0-1.0, fonts OFL-1.1",
+   "needs": "",
+   "tags": [
+    "game",
+    "dark"
+   ],
+   "swatch": [
+    "#0E2208",
+    "#8EE032"
    ]
   },
   {
@@ -681,6 +1198,58 @@ y2reborn-skins/1 skins-2026-a b47b0e9e77a92a23b72e14f0d009dcc68ecf232c0d599f0715
    ]
   },
   {
+   "id": "mono-7",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "mono-7/1-skin-fb0c7381.tar.gz",
+   "sha256": "fb0c73813e2642f3e0c393cbba96a7984a8d79adeefc43718613f6a44c90783d",
+   "size": 68830,
+   "unpacked": 291710,
+   "zip": "mono-7/1-skin-24f40e93.zip",
+   "pictures": [
+    {
+     "path": "mono-7/1-now-playing-d947f7ca.webp",
+     "sha256": "d947f7ca5b83237f8c4f74bb9be73ead2be090b4edba283b86c5e3d6012c0fd3",
+     "label": "Now Playing"
+    },
+    {
+     "path": "mono-7/1-home-686aa865.webp",
+     "sha256": "686aa8650cb5cdb5c6ec4471d1275404b8ad220e9fe8f6eaa3b4be664adc76b9",
+     "label": "Home"
+    },
+    {
+     "path": "mono-7/1-songs-8d9f1f4e.webp",
+     "sha256": "8d9f1f4eb7f0657de9e80d76b942d405897c91b4793d04cce3940d8b5fd282b6",
+     "label": "Songs"
+    },
+    {
+     "path": "mono-7/1-cover-flow-f3bae293.webp",
+     "sha256": "f3bae2934e9827de1cbad45446c7132e1a30cec392aec668633e81789fc4d810",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "mono-7/1-settings-97a81589.webp",
+     "sha256": "97a81589a557619034834ff9493dc9d971c6622d1671d515968235dab48fe707",
+     "label": "Settings"
+    }
+   ],
+   "name": "Mono 7",
+   "author": "Claude for Scott",
+   "description": "Black-and-white classic Mac: pin-striped title bars, a grey desktop, inverted selections and Balloon Help.",
+   "version": "1.1",
+   "license": "CC0-1.0, fonts X11",
+   "needs": "",
+   "tags": [
+    "retro",
+    "light"
+   ],
+   "swatch": [
+    "#FFFFFF",
+    "#000000"
+   ]
+  },
+  {
    "id": "nano-glass",
    "revision": 1,
    "added": "2026-12-28",
@@ -889,6 +1458,162 @@ y2reborn-skins/1 skins-2026-a b47b0e9e77a92a23b72e14f0d009dcc68ecf232c0d599f0715
    ]
   },
   {
+   "id": "platinum-8",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "platinum-8/1-skin-fb0b3c49.tar.gz",
+   "sha256": "fb0b3c4955a391541a2273f107378f6957c016a92e54edd4d4d2c56338dc2401",
+   "size": 146859,
+   "unpacked": 398305,
+   "zip": "platinum-8/1-skin-9b0f5504.zip",
+   "pictures": [
+    {
+     "path": "platinum-8/1-now-playing-fc35efaf.webp",
+     "sha256": "fc35efaf2ae13298bbe46c4b3f33007c643260d52b011b841f4a83c0f880b37f",
+     "label": "Now Playing"
+    },
+    {
+     "path": "platinum-8/1-home-e27516e6.webp",
+     "sha256": "e27516e6bc06d99e173509db1b8fb7419643a11dafedf3f7f55597d305370cf7",
+     "label": "Home"
+    },
+    {
+     "path": "platinum-8/1-songs-1d29fd87.webp",
+     "sha256": "1d29fd87392807af45f549a5e680d077ca5062163925c3b902020c3bf12feb4f",
+     "label": "Songs"
+    },
+    {
+     "path": "platinum-8/1-cover-flow-c42e32d6.webp",
+     "sha256": "c42e32d646ca95325cbfa89b4c997d11a973e7c0c127099a11562c5350dac750",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "platinum-8/1-settings-66d7a56c.webp",
+     "sha256": "66d7a56c17d15ad69ce9d2c37f7d017c56ab5b13ce57cd0b80311798fa74ee13",
+     "label": "Settings"
+    }
+   ],
+   "name": "Platinum 8",
+   "author": "Claude for Scott",
+   "description": "Mac OS 8 Platinum: grey grooved windows, lavender highlights, a violet desktop, a CD player LCD and the Control Strip.",
+   "version": "1.1",
+   "license": "CC0-1.0, fonts OFL-1.1 and X11",
+   "needs": "",
+   "tags": [
+    "retro",
+    "light"
+   ],
+   "swatch": [
+    "#DDDDDD",
+    "#3A3AA0"
+   ]
+  },
+  {
+   "id": "retro-95",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "retro-95/1-skin-b12a9bf6.tar.gz",
+   "sha256": "b12a9bf60396fb4679967967e48248216ddadd0ee72caa5b625e84588db4db60",
+   "size": 67495,
+   "unpacked": 291949,
+   "zip": "retro-95/1-skin-a4015145.zip",
+   "pictures": [
+    {
+     "path": "retro-95/1-now-playing-5fa3f749.webp",
+     "sha256": "5fa3f7490e9bc2606d0edd4899879326c286d9c830ef9fa32257c1a4f96f57d5",
+     "label": "Now Playing"
+    },
+    {
+     "path": "retro-95/1-home-f5480246.webp",
+     "sha256": "f54802469b8da0140ef89a65f6906b1c3515957a058406332cd4028c79f9e87e",
+     "label": "Home"
+    },
+    {
+     "path": "retro-95/1-songs-d3492187.webp",
+     "sha256": "d3492187b4448a0ca9bc53f30562a90f21fb7f4c00116f50cc62348e3b86d0cb",
+     "label": "Songs"
+    },
+    {
+     "path": "retro-95/1-cover-flow-dbd642d4.webp",
+     "sha256": "dbd642d46f2e296c0271c7e0d104403579ad8eac8e2a1a2bdb1e9ff3972cac6b",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "retro-95/1-settings-5aa7fbf1.webp",
+     "sha256": "5aa7fbf12e65aeb5208d9b33637bbf596313b09d1ff3032784466341ba7d94a7",
+     "label": "Settings"
+    }
+   ],
+   "name": "Retro 95",
+   "author": "Claude for Scott",
+   "description": "Grey beveled windows, solid navy title bars, a teal desktop with a grey Start banner, and a taskbar at the bottom.",
+   "version": "1.1",
+   "license": "CC0-1.0, fonts X11",
+   "needs": "",
+   "tags": [
+    "retro",
+    "light"
+   ],
+   "swatch": [
+    "#C0C0C0",
+    "#000080"
+   ]
+  },
+  {
+   "id": "retro-98",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "retro-98/1-skin-49af0e2a.tar.gz",
+   "sha256": "49af0e2a6264bf104ed4bfaa60a4f95b8dc4b615cb86c1301698128a5478aa7f",
+   "size": 68372,
+   "unpacked": 292807,
+   "zip": "retro-98/1-skin-fb4617a6.zip",
+   "pictures": [
+    {
+     "path": "retro-98/1-now-playing-3391d439.webp",
+     "sha256": "3391d439ea66eab23a96b5235e75daf5c2f4e5d2e9dd9c14b23e548b382b7c5e",
+     "label": "Now Playing"
+    },
+    {
+     "path": "retro-98/1-home-a62899e5.webp",
+     "sha256": "a62899e5a687a044acd2fe4f981fd24b66f44364345d14ef72c1b4a20326aa09",
+     "label": "Home"
+    },
+    {
+     "path": "retro-98/1-songs-cd22fcb6.webp",
+     "sha256": "cd22fcb6775fe5911f851df6addac92f3b025af566fd61667a786bdf440e4115",
+     "label": "Songs"
+    },
+    {
+     "path": "retro-98/1-cover-flow-b51e1a00.webp",
+     "sha256": "b51e1a0027d80a523d3ba945740ce6fff21217460bb008694170c0bace7380ae",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "retro-98/1-settings-27f4d026.webp",
+     "sha256": "27f4d026e8de70d1c46b96908ff2c227bc5ad4087f0edf2c7513b4fbc1a22c74",
+     "label": "Settings"
+    }
+   ],
+   "name": "Retro 98",
+   "author": "Claude for Scott",
+   "description": "Grey beveled windows, navy gradient title bars, a teal desktop with a Start menu, and a taskbar at the bottom.",
+   "version": "1.1",
+   "license": "CC0-1.0, fonts X11",
+   "needs": "",
+   "tags": [
+    "retro",
+    "light"
+   ],
+   "swatch": [
+    "#C0C0C0",
+    "#000080"
+   ]
+  },
+  {
    "id": "terminal",
    "revision": 1,
    "added": "2026-12-28",
@@ -938,6 +1663,58 @@ y2reborn-skins/1 skins-2026-a b47b0e9e77a92a23b72e14f0d009dcc68ecf232c0d599f0715
    "swatch": [
     "#050805",
     "#3DFF6E"
+   ]
+  },
+  {
+   "id": "towers-2000",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "towers-2000/1-skin-11a023fe.tar.gz",
+   "sha256": "11a023febd352bf8d0e2d430c42896ec1cb4847aa3351d9ed8f1faba69ed7638",
+   "size": 147232,
+   "unpacked": 252970,
+   "zip": "towers-2000/1-skin-164a1dd1.zip",
+   "pictures": [
+    {
+     "path": "towers-2000/1-now-playing-b2e0bd8a.webp",
+     "sha256": "b2e0bd8a331203157cdf95f25dcf1bcc86d48f0a329be0a027667f25927cacdc",
+     "label": "Now Playing"
+    },
+    {
+     "path": "towers-2000/1-home-1ba9dfee.webp",
+     "sha256": "1ba9dfee096dd26eca87bad679885cb20b549e0a6f846d4e1f3445176462a1c1",
+     "label": "Home"
+    },
+    {
+     "path": "towers-2000/1-songs-bc20a26d.webp",
+     "sha256": "bc20a26d7bbbe3ad9aff33af9e0e7f2b06c4a8fb316fdb4879f4c8aa8de9537d",
+     "label": "Songs"
+    },
+    {
+     "path": "towers-2000/1-cover-flow-11035c48.webp",
+     "sha256": "11035c48b270f8d5bbcd173c1350baa16dc437a01468e252251a7923bf0bc36f",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "towers-2000/1-settings-91cd1502.webp",
+     "sha256": "91cd15026578752ec4c2cc106cd9eaf2b7738bc5b67a8b13bd8098ec0b10de78",
+     "label": "Settings"
+    }
+   ],
+   "name": "Towers 2000",
+   "author": "Claude for Scott",
+   "description": "A turn-of-the-millennium console browser: glowing blue towers rising out of the dark, thin pale-blue text and soft blue glows.",
+   "version": "1.1",
+   "license": "CC0-1.0, fonts OFL-1.1",
+   "needs": "",
+   "tags": [
+    "game",
+    "dark"
+   ],
+   "swatch": [
+    "#02040A",
+    "#BFD8FF"
    ]
   },
   {
@@ -1045,6 +1822,58 @@ y2reborn-skins/1 skins-2026-a b47b0e9e77a92a23b72e14f0d009dcc68ecf232c0d599f0715
    ]
   },
   {
+   "id": "wave-2006",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "wave-2006/1-skin-e8f286d3.tar.gz",
+   "sha256": "e8f286d359913d64f6e214e91fb312767fead47fedc9bedec0f7602ccc06f947",
+   "size": 146007,
+   "unpacked": 251999,
+   "zip": "wave-2006/1-skin-8e46c9ef.zip",
+   "pictures": [
+    {
+     "path": "wave-2006/1-now-playing-f2291640.webp",
+     "sha256": "f2291640c339b7d54d8136f4ef0544da3e7901f445dcd920b8c0a870d7c502db",
+     "label": "Now Playing"
+    },
+    {
+     "path": "wave-2006/1-home-ad303d02.webp",
+     "sha256": "ad303d020d2e024cd717d8f8b64c80dcace3fbd5ed55f60a6a180b1b3d55316e",
+     "label": "Home"
+    },
+    {
+     "path": "wave-2006/1-songs-5b9f4419.webp",
+     "sha256": "5b9f441997d60d17ea26ba2689d91fd429eb3b98310447fcbced4e572ab12bf7",
+     "label": "Songs"
+    },
+    {
+     "path": "wave-2006/1-cover-flow-f33c6a31.webp",
+     "sha256": "f33c6a315285ee45675ff96090f4403141ee8e44cca12508c56133700e394390",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "wave-2006/1-settings-939bdb10.webp",
+     "sha256": "939bdb10deab6b48a13102112d9839e2e4ba94481fb2557e425fb1b5e7033389",
+     "label": "Settings"
+    }
+   ],
+   "name": "Wave 2006",
+   "author": "Claude for Scott",
+   "description": "A cross-media console menu: a row of category icons over a deep blue sky with a glowing ribbon of light, and a list under the music icon.",
+   "version": "1.1",
+   "license": "CC0-1.0, fonts OFL-1.1",
+   "needs": "",
+   "tags": [
+    "game",
+    "dark"
+   ],
+   "swatch": [
+    "#0A2E6E",
+    "#FFFFFF"
+   ]
+  },
+  {
    "id": "winamp",
    "revision": 1,
    "added": "2026-12-28",
@@ -1094,6 +1923,57 @@ y2reborn-skins/1 skins-2026-a b47b0e9e77a92a23b72e14f0d009dcc68ecf232c0d599f0715
    "swatch": [
     "#2B2B3A",
     "#00E000"
+   ]
+  },
+  {
+   "id": "yaru-20",
+   "revision": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "yaru-20/1-skin-53dc5ae7.tar.gz",
+   "sha256": "53dc5ae7cdb533f6d974a8a7ec212a56a7b6be872964ae9526d3062a0b5f5047",
+   "size": 144508,
+   "unpacked": 258022,
+   "zip": "yaru-20/1-skin-5ffe98bf.zip",
+   "pictures": [
+    {
+     "path": "yaru-20/1-now-playing-c5044918.webp",
+     "sha256": "c50449187b2f5d7341f7322510424dfa1c9066e384bbaf2eaf4da5b42a86d4c4",
+     "label": "Now Playing"
+    },
+    {
+     "path": "yaru-20/1-home-f3bd359b.webp",
+     "sha256": "f3bd359b48043bdc5487d3a121eaeb1e49d8a9ff7b1a8825cf89f7dc4ddbee63",
+     "label": "Home"
+    },
+    {
+     "path": "yaru-20/1-songs-9583c96a.webp",
+     "sha256": "9583c96ad372ff200d15afa40dc8854e91a6482ce0688fc57da4a0b2cb5cdad3",
+     "label": "Songs"
+    },
+    {
+     "path": "yaru-20/1-cover-flow-25a47862.webp",
+     "sha256": "25a4786258b60cc108d9ce69c355cc10fe699a953c1885b8ade9a5346c79e63c",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "yaru-20/1-settings-8963be55.webp",
+     "sha256": "8963be553905eb3f7ab1859170cc3778ae477e01faa3e3e5f885b617b7aa8517",
+     "label": "Settings"
+    }
+   ],
+   "name": "Yaru 20",
+   "author": "Claude for Scott",
+   "description": "Modern Ubuntu: dark header bars, an orange accent, the dock on the left and a purple-to-orange wallpaper.",
+   "version": "1.2",
+   "license": "CC0-1.0, fonts OFL-1.1",
+   "needs": "",
+   "tags": [
+    "light"
+   ],
+   "swatch": [
+    "#FAFAFA",
+    "#E95420"
    ]
   },
   {
