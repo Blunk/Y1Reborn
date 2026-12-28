@@ -486,6 +486,10 @@ pub struct Track {
     /// stored in the library. None: `album_artist` is the song's own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub own_album_artist: Option<String>,
+    /// Songs of other albums lie in its folder (`albums::mark_shared_folders`): the folder's
+    /// picture is not this album's cover. Set when the library loads, never stored.
+    #[serde(skip)]
+    pub shared_folder: bool,
 }
 
 /// The largest left/right balance in dB (Settings > Sound > Balance).
