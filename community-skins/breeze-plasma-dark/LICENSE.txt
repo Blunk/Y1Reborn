@@ -18,8 +18,8 @@ Icons
 The PNG files in images/ are rasterised from the KDE Breeze icon theme
 (https://invent.kde.org/frameworks/breeze-icons), recoloured white so the
 skin can tint them.  Breeze icons are licensed under the GNU Lesser
-General Public License, version 2.1 or later.  The full licence text is
-in images/COPYING.LIB.
+General Public License, version 3 or later, not under CC0.  KDE's notice
+and the full licence text are in images/COPYING-ICONS.txt.
 
 Fonts
 -----
