@@ -18,6 +18,7 @@ mod playlists;
 mod runtime;
 mod scrobbling;
 mod share;
+mod skin_guard;
 mod skins;
 mod sleep_timer;
 mod video;
@@ -310,6 +311,11 @@ struct Runtime {
     platform_refresh_pending: bool,
     /// The answer of a running apps request, or the list asked for at the start.
     apps_reply: Option<runtime::AppReply>,
+    skin_store: runtime::SkinStore,
+    /// The start with the chosen skin is still being watched (`skin_guard`).
+    skin_on_trial: bool,
+    /// It ended the last starts: not tried again until it is chosen.
+    skin_refused_start: bool,
     platform_observed: bool,
     /// "Internal Storage is ready" was said this start.
     announced_setup: bool,

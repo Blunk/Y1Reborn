@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 pub mod albums;
 pub mod apps;
+pub mod skin_store;
 pub use buttons::{NowPlayingWheel, ScreenOffButtons};
 pub mod books;
 pub mod buttons;
@@ -1754,6 +1755,8 @@ pub enum Effect {
     CancelDownload,
     /// Open, install, remove an app or choose the home (Home > Apps).
     Apps(apps::AppRequest),
+    /// The skin store: read it, install, remove (Skin > Get Skins).
+    Store(skin_store::StoreRequest),
     QueueRemove(usize),
     QueueMove {
         index: usize,

@@ -14,6 +14,8 @@ mod platform;
 mod queue;
 mod radio;
 mod saver;
+mod skin_store;
+pub(crate) use skin_store::{replace as replace_file, SkinStore};
 mod sleep;
 mod themes;
 mod transport;

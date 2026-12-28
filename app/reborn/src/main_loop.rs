@@ -297,6 +297,9 @@ pub(crate) fn run() -> Result<(), String> {
         },
         platform_refresh_pending: false,
         apps_reply: Some(crate::runtime::list_apps()),
+        skin_store: Default::default(),
+        skin_on_trial: false,
+        skin_refused_start: false,
         platform_observed: false,
         announced_setup: false,
         asked_reports: false,
@@ -395,19 +398,9 @@ pub(crate) fn run() -> Result<(), String> {
         .collect();
     rt.lastfm_view();
     if !rt.model.settings.theme.is_empty() {
-        let id = rt.model.settings.theme.clone();
         // A skin on a missing SD card or a refused skin falls back to Reborn's
         // own look for this session; the choice stays for the next start.
-        if let Err(e) = rt.apply_theme(&id, false) {
-            rt.log.emit(
-                Level::Warn,
-                "ui",
-                "skin_unavailable",
-                &e,
-                None,
-                json!({"skin":id}),
-            );
-        }
+        rt.start_saved_skin();
     }
     startup_phase(&log, process_started, "runtime_ready");
     let last_snapshot = Arc::new(Mutex::new(json!({"starting":true})));
@@ -740,6 +733,7 @@ fn shut_down(
     rt.model.playback = PlaybackState::Paused;
     rt.pending_reconfiguration = None;
     rt.checkpoint();
+    rt.skin_lasted();
     shutdown_ready &= !rt.dirty.persistence;
     rt.scanner.stop();
     if let Err(error) = rt.db.shutdown(Duration::from_secs(2)) {
@@ -1122,6 +1116,10 @@ impl MainLoop {
     fn platform(&mut self, rt: &mut Runtime) {
         rt.poll_platform();
         rt.poll_apps();
+        rt.poll_store();
+        if rt.skin_on_trial && self.process_started.elapsed() > skin_guard::LASTED {
+            rt.skin_lasted();
+        }
         if rt.platform_observed && !self.initial_platform_ready {
             self.initial_platform_ready = true;
             self.log.emit(
@@ -1946,6 +1944,10 @@ impl MainLoop {
                                 "notice":rt.ui.notice,
                                 "installed":rt.ui.themes.iter().map(|t| json!({"id":t.id,"name":t.name,"author":t.author,"version":t.version,"dir":t.dir,"problem":t.problem})).collect::<Vec<_>>()})
                         })
+                }
+                Command::Store { request } => {
+                    let done = request.map_or(Ok(()), |request| rt.store_request(request));
+                    done.map(|()| rt.store_state())
                 }
                 Command::InputMonitor { seconds } => {
                     if self.monitor.is_some() {

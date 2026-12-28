@@ -96,6 +96,7 @@ impl Runtime {
             Effect::None
                 | Effect::Platform(_)
                 | Effect::Apps(_)
+                | Effect::Store(_)
                 | Effect::WifiPower
                 | Effect::WifiScan
                 | Effect::WifiConnect { .. }
@@ -136,6 +137,11 @@ impl Runtime {
             }
             Effect::CancelDownload => client::abort_download(),
             Effect::Apps(request) => self.apps_request(request)?,
+            Effect::Store(request) => {
+                if let Err(why) = self.store_request(request) {
+                    self.ui.flash(why);
+                }
+            }
             Effect::Radio(request) => self.radio(request)?,
             Effect::LastFm(request) => self.lastfm_request(request)?,
             Effect::SetScrobbleLog(on) => {
@@ -294,9 +300,15 @@ impl Runtime {
             }
             Effect::SetCrossfade(milliseconds) => self.on_set_crossfade(milliseconds)?,
             Effect::SetGapless(enabled) => self.on_set_gapless(enabled)?,
-            Effect::ScanThemes => self.scan_themes(),
+            Effect::ScanThemes => {
+                self.scan_themes();
+                self.read_own_skins();
+            }
             Effect::SetTheme(id) => match self.apply_theme(&id, true) {
                 Ok(()) => {
+                    skin_guard::fine(&self.root);
+                    self.skin_on_trial = false;
+                    self.skin_refused_start = false;
                     self.model.settings.theme = id;
                     self.checkpoint();
                 }

@@ -232,6 +232,9 @@ fn page_of(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
         Screen::HeadphoneLevel => headphone_level(m),
         Screen::DacFilter => dac_filter(m),
         Screen::ErrorReports => error_reports(m),
+        Screen::Theme if crate::skin_store::is_page(&m.navigation.filter) => {
+            crate::skin_store::page(ui, m)
+        }
         Screen::Theme => theme(ui, m),
         // Sound > Playback: how one song leads to the next (Shuffle and Repeat are on Now Playing).
         Screen::SettingsPlayback => Page::rows(vec![
@@ -716,6 +719,7 @@ fn theme(ui: &Ui, m: &AppModel) -> Page {
         row("Reborn", "theme_set:", "").with_kind(RowKind::Check(m.settings.theme.is_empty())),
         row("Reborn Light", &format!("theme_set:{light}"), "")
             .with_kind(RowKind::Check(m.settings.theme == light)),
+        row("Get Skins", crate::skin_store::STORE, "").with_kind(RowKind::Chevron),
     ];
     for skin in &ui.themes {
         // A skin's swatch says more than its author; only a problem is told.
@@ -731,11 +735,17 @@ fn theme(ui: &Ui, m: &AppModel) -> Page {
         );
     }
     let mut page = Page::rows(rows);
-    page.status = Some(if ui.themes.is_empty() {
-        "Copy a skin folder into Skins on Internal Storage or the SD card.".into()
-    } else {
-        "Add skins by copying their folder into Skins on Internal Storage or the SD card.".into()
-    });
+    let chosen = &m.settings.theme;
+    let missing =
+        !chosen.is_empty() && chosen != light && !ui.themes.iter().any(|t| t.id == *chosen);
+    page.status = Some(
+        if missing {
+            "The skin you chose isn't on the player. Look for it under Get Skins."
+        } else {
+            "Hold Select on a skin for more. Skins copied into the Skins folder show here too."
+        }
+        .into(),
+    );
     page
 }
 

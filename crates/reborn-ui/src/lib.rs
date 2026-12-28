@@ -18,6 +18,8 @@ mod flow;
 mod folders;
 mod fontdata;
 mod glyph_cache;
+mod skin_store;
+mod views_store;
 pub use glyph_cache::{
     available as cjk_font_available, set_budget as set_glyph_budget, GLYPHS_PER_FRAME,
 };
@@ -688,6 +690,8 @@ pub struct Ui {
     pub skin: Option<std::rc::Rc<skin::Skin>>,
     /// Installed skins, as last scanned for the picker.
     pub themes: Vec<skin::SkinInfo>,
+    /// The skin store's list and the skins on the player (docs/SKIN-STORE.md).
+    pub store: reborn_core::skin_store::SkinStore,
     /// Headphone profile files, as last scanned for the profile list.
     pub eq_profiles: Vec<reborn_core::eq::ProfileFile>,
 }

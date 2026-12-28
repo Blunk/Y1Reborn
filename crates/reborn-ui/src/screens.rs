@@ -264,6 +264,8 @@ pub(crate) fn skin_layout<'s>(
     // So is Wi-Fi Share's address with its code, and the drawing of the player's buttons.
     if (m.screen == Screen::SettingsLibrary && !ui.share.address.is_empty())
         || crate::buttons_page::face(m).is_some()
+        // The store's pages hold pictures and more rows than a skin's own list may show.
+        || (m.screen == Screen::Theme && crate::skin_store::is_page(&m.navigation.filter))
         || film_playing(m)
     {
         return None;
@@ -843,6 +845,9 @@ fn title_for(m: &AppModel, screen: Screen, filter: &str) -> String {
         Screen::DacFilter => "DAC Filter".into(),
         Screen::ErrorReports if filter == "save" => "Save Report".into(),
         Screen::ErrorReports => "Error Reports".into(),
+        Screen::Theme if crate::skin_store::is_page(filter) => {
+            crate::skin_store::title(filter).into()
+        }
         Screen::Theme => "Skin".into(),
         // A country page names its country; as the page before another it is "Time Zone".
         Screen::TimeZone if filter == m.navigation.filter.as_str() => {

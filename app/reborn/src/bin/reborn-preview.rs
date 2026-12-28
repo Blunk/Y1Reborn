@@ -2,6 +2,7 @@
 //! Isolated host fixture renderer. This binary and its demonstration state are
 //! never installed by the production package. It uses the production UI and
 //! the production platform projection; only the input records are fixtures.
+use reborn_core::skin_store::{OwnSkin, SkinStore, StoreList, StoreSkin};
 use reborn_core::{
     platform::{BatteryState, ChargingState, LowBattery},
     Action, AppModel, AudioOutput, MediaSource, PlaybackState, Screen, Source, Track,
@@ -9,7 +10,10 @@ use reborn_core::{
 use reborn_platform::client;
 use reborn_ui::{BluetoothDeviceView, BluetoothView, NetworkView, Ui, WifiStatus, WifiView};
 use serde_json::{json, Value};
-use std::{fs, path::PathBuf};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 
 #[path = "preview/buttons.rs"]
 mod preview_buttons;
@@ -556,6 +560,55 @@ fn storage_player(m: &mut AppModel) {
     m.navigation.focus = 0;
 }
 
+/// The runtime glyph page the CJK states drew from (tools/preview).
+/// The published skin store as the player shows it, with Classic installed and out of date.
+fn store() -> SkinStore {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../site/skins/store/catalog.signed");
+    let list = std::fs::read(path)
+        .ok()
+        .and_then(|bytes| reborn_store::Catalog::read(&bytes, reborn_store::catalog::KEYS).ok());
+    let colour = |hex: &String| u32::from_str_radix(&hex[1..], 16).map_or(0, |c| c << 8 | 0xFF);
+    let skins = list
+        .into_iter()
+        .flat_map(|list| list.skins)
+        .map(|entry| StoreSkin {
+            revision: entry.revision + u32::from(entry.id == "classic"),
+            size: entry.size,
+            swatch: entry
+                .swatch
+                .first()
+                .map(colour)
+                .zip(entry.swatch.get(1).map(colour)),
+            pictures: entry.pictures.into_iter().map(|p| p.label).collect(),
+            id: entry.id,
+            name: entry.name,
+            author: entry.author,
+            description: entry.description,
+            license: entry.license,
+            needs: None,
+        });
+    let own = |id: &str| OwnSkin {
+        id: id.into(),
+        revision: 1,
+        removable: true,
+        ..OwnSkin::default()
+    };
+    SkinStore {
+        list: StoreList::Ready,
+        skins: skins.collect(),
+        own: vec![own("classic"), own("neon")],
+        ..SkinStore::default()
+    }
+}
+
+fn write_glyph_page(output: &Path) -> std::io::Result<()> {
+    let page = reborn_graphics::glyph_page();
+    if page.allocated() {
+        fs::write(output.join("glyph-page.a8"), page.pixels())?;
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Each state is drawn once: rasterise every CJK glyph it needs at once.
     reborn_ui::set_glyph_budget(None);
@@ -570,10 +623,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let output = PathBuf::from(
         args.iter()
             .enumerate()
-            .find(|(i, a)| !a.starts_with("--") && (*i == 0 || args[i - 1] != "--skin"))
+            .find(|(i, a)| {
+                let value = *i > 0 && matches!(args[i - 1].as_str(), "--skin" | "--only");
+                !a.starts_with("--") && !value
+            })
             .map(|(_, a)| a.clone())
             .unwrap_or_else(|| "out/product-ui-v3-preview-quads".into()),
     );
+    // `--only a,b`: these states alone (the skin store's pictures).
+    let only: Option<Vec<String>> = args
+        .iter()
+        .position(|a| a == "--only")
+        .and_then(|i| args.get(i + 1))
+        .map(|names| names.split(',').map(str::to_owned).collect());
     fs::create_dir_all(&output)?;
     // `--skin DIR`: every state in that skin; the atlas is written next to
     // the quads for render_previews.py.
@@ -2276,6 +2338,52 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             m.settings.theme = themes.first().map(|t| t.id.clone()).unwrap_or_default();
         });
     }
+    // The skin store, with the published list (docs/SKIN-STORE.md).
+    case!("52b-store", at(Screen::Theme, "skins:store"), |ui, m| {
+        ui.store = store();
+        m.navigation.focus = 1;
+    });
+    case!(
+        "52c-store-skin",
+        at(Screen::Theme, "skins:id:neon"),
+        |ui, _| {
+            ui.wifi.status = WifiStatus::Connected("Home".into());
+            ui.store = store();
+            ui.store.picture = Some(("neon".into(), 0));
+            ui.store.own.retain(|own| own.id != "neon");
+        }
+    );
+    case!(
+        "52d-store-update",
+        at(Screen::Theme, "skins:id:classic"),
+        |ui, m| {
+            ui.wifi.status = WifiStatus::Connected("Home".into());
+            ui.store = store();
+            m.settings.theme = "classic".into();
+        }
+    );
+    case!(
+        "52e-store-picture",
+        at(Screen::Theme, "skins:pictures:neon"),
+        |ui, _| {
+            ui.store = store();
+            ui.store.picture = Some(("neon".into(), 0));
+        }
+    );
+    case!(
+        "52f-store-remove",
+        at(Screen::Theme, "skins:remove:classic"),
+        |ui, _| {
+            ui.store = store();
+        }
+    );
+    case!(
+        "52g-store-offline",
+        at(Screen::Theme, "skins:store"),
+        |ui, _| {
+            ui.wifi.status = WifiStatus::Disconnected;
+        }
+    );
 
     // `--motion`: frames caught mid-animation (Beta 7.2), to look at the
     // motion itself. Timing-dependent, so never part of the normal set.
@@ -2499,6 +2607,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let keys: Vec<u64> = tracks().iter().map(reborn_ui::art_key).collect();
     let mut home = vec![];
+    if let Some(only) = &only {
+        cases.retain(|(name, ..)| only.iter().any(|o| o == name));
+    }
     for (name, mut m, setup) in cases {
         let mut ui = ui();
         ui.skin = skin.clone();
@@ -2520,6 +2631,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             home = draw;
         }
         manifest.push(name.to_owned());
+    }
+    if only.is_some() {
+        write_glyph_page(&output)?;
+        return Ok(());
     }
     // Boot. The splash draws the first and last screens and every fill between
     // them; Reborn's first frame is the complete boot screen over the UI.
@@ -2675,13 +2790,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "text": t, "quads": reborn_ui::charge::charge_label_frame(t, reborn_ui::charge::CHARGE_HINT_Y)})).collect::<Vec<_>>(),
         }))?,
     )?;
-    // The runtime glyph page the CJK states drew from (tools/preview).
-    {
-        let page = reborn_graphics::glyph_page();
-        if page.allocated() {
-            fs::write(output.join("glyph-page.a8"), page.pixels())?;
-        }
-    }
+    write_glyph_page(&output)?;
     manifest.sort();
     fs::write(
         output.join("manifest.json"),

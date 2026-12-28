@@ -273,6 +273,9 @@ impl Ui {
         if self.open_install_id(m, &row.key, &row.secondary) {
             return;
         }
+        if m.screen == Screen::Theme && Self::open_skin(m, &row.key) {
+            return;
+        }
         // Settings v2: holding Select on a setting explains it.
         if self.open_more(m, &row.label, &row.key) {
             return;
@@ -650,7 +653,7 @@ impl Ui {
             }
             return Effect::None;
         }
-        if let Some(effect) = self.select_app(m, key) {
+        if let Some(effect) = self.select_app(m, key).or_else(|| self.select_skin(m, key)) {
             return effect;
         }
         if let Some(name) = key.strip_prefix("confirm:") {
