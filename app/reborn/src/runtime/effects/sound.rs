@@ -71,7 +71,7 @@ impl Runtime {
             self.model.settings.eq_profile_on = false;
             self.reload_dsp()?;
         } else {
-            self.checkpoint();
+            self.dirty.mark_persistence();
         }
         Ok(())
     }

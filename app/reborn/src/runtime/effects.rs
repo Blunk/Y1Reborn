@@ -278,7 +278,9 @@ impl Runtime {
                 if !self.headless {
                     power::set_brightness(self.model.effective_brightness())?;
                 }
-                self.checkpoint();
+                // One wheel step of a slider, as with the volume (`on_adjust_volume`): saving the
+                // session here held up every step (Y2Linux #205).
+                self.dirty.mark_persistence();
             }
             Effect::ResetSettings => self.on_reset_settings()?,
             Effect::ForgetAllWifi => self.on_forget_all_wifi()?,
@@ -289,7 +291,6 @@ impl Runtime {
                     balance.clamp(-reborn_core::MAX_BALANCE, reborn_core::MAX_BALANCE);
                 self.playback.set_balance(self.model.settings.balance);
                 self.dirty.mark_both();
-                self.checkpoint();
             }
             Effect::SetCrossfade(milliseconds) => self.on_set_crossfade(milliseconds)?,
             Effect::SetGapless(enabled) => self.on_set_gapless(enabled)?,
@@ -327,7 +328,7 @@ impl Runtime {
             }
             Effect::SetFastScroll(fast) => {
                 self.model.settings.fast_scroll = fast;
-                self.checkpoint();
+                self.dirty.mark_persistence();
             }
             Effect::PlayBook(key, start) => self.start_book(&key, start)?,
             Effect::SetSleepTimer(choice) => self.set_sleep_timer(choice),
