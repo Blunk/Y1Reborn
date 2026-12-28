@@ -646,7 +646,7 @@ impl Ui {
     /// the library changes: a new library has a new stamp, and the app calls
     /// `invalidate_catalog` when it publishes one or a card comes or goes.
     pub(crate) fn home_shelves(&self, m: &AppModel, tracks: &[Track]) -> Shelves {
-        let apps = m.platform.snapshot.apps.as_ref().is_some_and(|a| a.any());
+        let apps = m.platform.snapshot.apps.is_some();
         let stamp = crate::library_stamp(tracks);
         if let Some((seen, shelves)) = self.shelves.get() {
             if seen == stamp {

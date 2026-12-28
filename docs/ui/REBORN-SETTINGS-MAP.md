@@ -77,7 +77,7 @@ Settings                     (a line under the places says what the one in focus
 ```
 
 **Apps** is not a setting but a place on Home (`crates/reborn-ui/src/apps_page.rs`, `Screen::SettingsSystem` with
-a filter "apps…"): it appears once there is an app on the player or in an `Apps` folder on a storage, can be
+a filter "apps…"): it is there on a platform that has apps, with **Get Apps** (the store, `docs/APP-STORE.md`) first, can be
 hidden and moved in Home Menu like Videos, and opens, installs, updates and removes apps and chooses another home
 (Y2Linux `docs/planning/PROGRAMS-PLAN.md`).
 

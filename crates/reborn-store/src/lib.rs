@@ -10,7 +10,11 @@
 //! 4. it is unpacked beside the skins, loaded once by the skin engine and only then renamed into
 //!    place (`install`), so a power cut leaves the old skin or the new one.
 //!
+//! Apps (docs/APP-STORE.md, `apps`) go the same way with keys of their own; the platform installs
+//! them.
+//!
 //! The transport (GitHub Pages, TLS) is not trusted for any of this.
+pub mod apps;
 pub mod catalog;
 pub mod fetch;
 pub mod install;

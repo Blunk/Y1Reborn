@@ -1,0 +1,86 @@
+{
+ "serial": 1798501456,
+ "apps": {
+  "metronome": {
+   "revision": 1,
+   "source_hash": "95421c1c7f987be27239324bb36bc9f89d2daf81f8b6a9780c203fdcd356f265",
+   "recipe": 1,
+   "added": "2026-12-29",
+   "updated": "2026-12-29",
+   "package": "metronome/1-app-6ee46f18.tar.gz",
+   "sha256": "6ee46f1805f725fc1b2e9b3744fc836eed511777806d2cdd6e05fd04a0706042",
+   "size": 63660,
+   "unpacked": 317111,
+   "zip": "metronome/1-app-107fa198.zip",
+   "pictures": [
+    "metronome/1-1-start-d8796082.webp",
+    "metronome/1-2-ticking-bd9f01e9.webp"
+   ],
+   "name": "Metronome",
+   "author": "Y2Linux",
+   "description": "Ticks from 30 to 240 beats a minute. The wheel sets the speed.",
+   "version": "1",
+   "license": "MIT",
+   "api": 2,
+   "permissions": [
+    "sound"
+   ],
+   "repository": "https://github.com/SchulzCode/Y2Linux",
+   "commit": ""
+  },
+  "news": {
+   "revision": 1,
+   "source_hash": "47a34dc52901b937955b7598034ffac5ded952d13160dad4a1d24fb2b613434b",
+   "recipe": 1,
+   "added": "2026-12-29",
+   "updated": "2026-12-29",
+   "package": "news/1-app-264259a0.tar.gz",
+   "sha256": "264259a0c6aacef6e20f1f86985ac30164dd167a3a7d8586b271575965ed3a8b",
+   "size": 64474,
+   "unpacked": 317600,
+   "zip": "news/1-app-6cefc274.zip",
+   "pictures": [
+    "news/1-1-start-3788d7ff.webp",
+    "news/1-2-address-4be555b3.webp"
+   ],
+   "name": "News",
+   "author": "Y2Linux",
+   "description": "Headlines of an RSS feed you choose.",
+   "version": "1",
+   "license": "MIT",
+   "api": 2,
+   "permissions": [
+    "network"
+   ],
+   "repository": "https://github.com/SchulzCode/Y2Linux",
+   "commit": ""
+  },
+  "reader": {
+   "revision": 1,
+   "source_hash": "bf8ccd237c86128e5aa6cd0f633dc9dbf3f481cc019f4df83e0c08bee1bc9498",
+   "recipe": 1,
+   "added": "2026-12-29",
+   "updated": "2026-12-29",
+   "package": "reader/1-app-e83003c2.tar.gz",
+   "sha256": "e83003c20f7bcfc8b2b5e8097d96f3e9a418fb1b73c4abe40629d4622d25f41a",
+   "size": 62878,
+   "unpacked": 317114,
+   "zip": "reader/1-app-f02fe893.zip",
+   "pictures": [
+    "reader/1-1-storages-f8e72d19.webp"
+   ],
+   "name": "Text Reader",
+   "author": "Y2Linux",
+   "description": "Reads .txt files of Internal Storage and the SD card.",
+   "version": "1",
+   "license": "MIT",
+   "api": 2,
+   "permissions": [
+    "files"
+   ],
+   "repository": "https://github.com/SchulzCode/Y2Linux",
+   "commit": ""
+  }
+ },
+ "withdrawn": []
+}

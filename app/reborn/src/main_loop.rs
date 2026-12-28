@@ -298,6 +298,7 @@ pub(crate) fn run() -> Result<(), String> {
         platform_refresh_pending: false,
         apps_reply: Some(crate::runtime::list_apps()),
         skin_store: Default::default(),
+        app_store: Default::default(),
         skin_on_trial: false,
         platform_observed: false,
         announced_setup: false,
@@ -1115,6 +1116,7 @@ impl MainLoop {
     fn platform(&mut self, rt: &mut Runtime) {
         rt.poll_platform();
         rt.poll_apps();
+        rt.poll_app_store();
         rt.poll_store();
         if rt.skin_on_trial && self.process_started.elapsed() > skin_guard::LASTED {
             rt.skin_lasted();

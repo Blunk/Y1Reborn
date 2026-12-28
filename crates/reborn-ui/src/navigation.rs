@@ -146,7 +146,7 @@ impl Ui {
         };
         let shelves = {
             let mut shelves = reborn_core::home::library_shelves(tracks);
-            shelves.apps = m.platform.snapshot.apps.as_ref().is_some_and(|a| a.any());
+            shelves.apps = m.platform.snapshot.apps.is_some();
             shelves
         };
         let before = pages::home_rows(&m.settings, shelves);

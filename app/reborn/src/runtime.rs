@@ -8,12 +8,14 @@ pub(crate) use art_owner::{art_owner_of, ArtOwner};
 mod audio;
 #[cfg(test)]
 pub(crate) use audio::keep_live_parts;
+mod app_store;
 mod effects;
 mod idle;
 mod platform;
 mod queue;
 mod radio;
 mod saver;
+pub(crate) use app_store::AppStore;
 mod skin_store;
 pub(crate) use skin_store::{replace as replace_file, SkinStore};
 mod sleep;

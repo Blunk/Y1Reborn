@@ -4,14 +4,14 @@ use tar::EntryType;
 
 fn unpack_into(name: &str, gzip: &[u8], limit: u64) -> Result<BTreeMap<String, String>, String> {
     let t = Temp::new(name);
-    unpack(gzip, limit, &t.0)
+    unpack(&SKIN, gzip, limit, &t.0)
 }
 
 #[test]
 fn a_plain_package_unpacks_with_its_hashes() {
     let t = Temp::new("plain");
     let gzip = pack(&[("skin.json", b"{}"), ("images/a b.png", b"png")]);
-    let files = unpack(&gzip, 100, &t.0).unwrap();
+    let files = unpack(&SKIN, &gzip, 100, &t.0).unwrap();
     assert_eq!(files["images/a b.png"], crate::sha256(b"png"));
     assert_eq!(fs::read(t.0.join("images/a b.png")).unwrap(), b"png");
 }

@@ -1,5 +1,5 @@
-//! A skin package: a gzip-compressed tar of plain files. Read strictly: anything a skin doesn't
-//! need refuses the package.
+//! A package: a gzip-compressed tar of plain files. Read strictly: anything a skin (or an app) doesn't
+//! need refuses it.
 use crate::catalog::UNPACKED_MAX;
 use std::{
     collections::{BTreeMap, HashSet},
@@ -9,8 +9,23 @@ use std::{
     path::Path,
 };
 
-/// Files one package may hold (64 pictures, 8 fonts, licences).
-const FILES_MAX: usize = 100;
+/// What a kind of package may hold.
+pub struct Kind {
+    pub name: &'static str,
+    /// How many files.
+    pub files: usize,
+    pub valid: fn(&str) -> bool,
+    /// The one it can't be without.
+    pub needed: &'static str,
+}
+
+/// 64 pictures, 8 fonts, licences.
+pub const SKIN: Kind = Kind {
+    name: "a skin",
+    files: 100,
+    valid: valid_name,
+    needed: "skin.json",
+};
 const KINDS: &[&str] = &["png", "jpg", "jpeg", "webp", "ttf", "otf", "txt"];
 
 /// A file's name inside a skin: at most two folders deep, names of plain letters, one of the
@@ -36,10 +51,15 @@ pub fn valid_name(name: &str) -> bool {
 
 /// Unpack `gzip` into the empty folder `into`: at most `unpacked` bytes. Returns every file with
 /// its SHA-256.
-pub fn unpack(gzip: &[u8], unpacked: u64, into: &Path) -> Result<BTreeMap<String, String>, String> {
+pub fn unpack(
+    kind: &Kind,
+    gzip: &[u8],
+    unpacked: u64,
+    into: &Path,
+) -> Result<BTreeMap<String, String>, String> {
     let limit = unpacked.min(UNPACKED_MAX);
     // Headers and padding on top of the files' own bytes.
-    let stream = flate2::read::GzDecoder::new(gzip).take(limit + (FILES_MAX as u64 + 4) * 1024);
+    let stream = flate2::read::GzDecoder::new(gzip).take(limit + (kind.files as u64 + 4) * 1024);
     let mut archive = tar::Archive::new(stream);
     let mut files = BTreeMap::new();
     let mut names = HashSet::new();
@@ -52,10 +72,10 @@ pub fn unpack(gzip: &[u8], unpacked: u64, into: &Path) -> Result<BTreeMap<String
         }
         let name = String::from_utf8(entry.path_bytes().into_owned())
             .ok()
-            .filter(|n| valid_name(n))
-            .ok_or("the package holds a file a skin can't have")?;
+            .filter(|n| (kind.valid)(n))
+            .ok_or_else(|| format!("the package holds a file {} can't have", kind.name))?;
         // Two names that differ in case are one file on a card.
-        if !names.insert(name.to_ascii_lowercase()) || names.len() > FILES_MAX {
+        if !names.insert(name.to_ascii_lowercase()) || names.len() > kind.files {
             return Err("the package holds too many files or one twice".into());
         }
         let size = entry.header().size().map_err(|e| e.to_string())?;
@@ -73,8 +93,8 @@ pub fn unpack(gzip: &[u8], unpacked: u64, into: &Path) -> Result<BTreeMap<String
         write(&into.join(&name), &bytes)?;
         files.insert(name, crate::sha256(&bytes));
     }
-    if !files.contains_key("skin.json") {
-        return Err("the package has no skin.json".into());
+    if !files.contains_key(kind.needed) {
+        return Err(format!("the package has no {}", kind.needed));
     }
     Ok(files)
 }

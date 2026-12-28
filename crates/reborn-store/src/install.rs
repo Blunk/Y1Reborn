@@ -152,7 +152,7 @@ pub fn install(
     let new = skins.join(format!("{NEW}{}", entry.id));
     let done = (|| {
         fs::create_dir(&new).map_err(|e| format!("couldn't be saved ({e})"))?;
-        let files = package::unpack(gzip, entry.unpacked, &new)?;
+        let files = package::unpack(&package::SKIN, gzip, entry.unpacked, &new)?;
         try_out(&new)?;
         finish(&new, &entry.id, entry.revision, files)?;
         place(skins, &new, &entry.id)

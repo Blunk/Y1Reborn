@@ -2,6 +2,7 @@
 //! Isolated host fixture renderer. This binary and its demonstration state are
 //! never installed by the production package. It uses the production UI and
 //! the production platform projection; only the input records are fixtures.
+use reborn_core::apps::{AppStore, Permission, StoreApp};
 use reborn_core::skin_store::{OwnSkin, SkinStore, StoreList, StoreSkin};
 use reborn_core::{
     platform::{BatteryState, ChargingState, LowBattery},
@@ -2138,6 +2139,44 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         });
     }
     case!("46f-apps-none", at(Screen::SettingsSystem, "apps"));
+    let app_store = || {
+        let app = |id: &str, name: &str, author: &str, permissions: &[_]| StoreApp {
+            id: id.into(),
+            name: name.into(),
+            author: author.into(),
+            description: "Headlines of an RSS feed you choose.".into(),
+            version: "1".into(),
+            revision: 1,
+            size: 142_000,
+            permissions: permissions.to_vec(),
+            too_new: false,
+        };
+        AppStore {
+            list: StoreList::Ready,
+            apps: vec![
+                app("chess", "Chess", "Ann", &[]),
+                app("news", "News", "Y2Linux", &[Permission::Network]),
+                app(
+                    "radio",
+                    "World Radio",
+                    "Ben",
+                    &[Permission::Sound, Permission::Network],
+                ),
+            ],
+            ..AppStore::default()
+        }
+    };
+    for (name, filter) in [
+        ("46g-app-store", "apps:store"),
+        ("46h-app-store-app", "apps:get:radio"),
+        ("46i-app-full-access", "apps:full:/media/sd/Apps/chess"),
+    ] {
+        case!(name, at(Screen::SettingsSystem, filter), move |ui, m| {
+            ui.wifi.status = WifiStatus::Connected("Home".into());
+            ui.app_store = app_store();
+            m.platform.snapshot.apps = apps();
+        });
+    }
     case!("47-diagnostics", at(Screen::Diagnostics, ""));
     case!(
         "48-sd-removed-now-playing",

@@ -285,7 +285,9 @@ fn page_of(ui: &Ui, m: &AppModel, tracks: &[Track]) -> Page {
             page.status = Some(crate::date_time::hint(m).into());
             page
         }
-        Screen::SettingsSystem if apps_page::is_page(&m.navigation.filter) => apps_page::page(m),
+        Screen::SettingsSystem if apps_page::is_page(&m.navigation.filter) => {
+            apps_page::page(ui, m)
+        }
         Screen::SettingsSystem => system(ui, m),
         Screen::Battery => battery(m),
         Screen::Sleep => sleep(m),

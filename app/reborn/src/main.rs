@@ -312,6 +312,7 @@ struct Runtime {
     /// The answer of a running apps request, or the list asked for at the start.
     apps_reply: Option<runtime::AppReply>,
     skin_store: runtime::SkinStore,
+    app_store: runtime::AppStore,
     /// The start with the chosen skin is still being watched (`skin_guard`).
     skin_on_trial: bool,
     platform_observed: bool,

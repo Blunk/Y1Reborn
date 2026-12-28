@@ -33,7 +33,7 @@ use std::{
 
 const LIMIT: u64 = 1024 * 1024;
 const PROGRAM: &str = "/usr/sbin/y2-platform";
-use reborn_core::apps::{App, AppRequest, Apps};
+use reborn_core::apps::{App, AppRequest, Apps, Permission};
 use y2p_contract::lenient;
 use y2p_contract::programs::{Place, Programs, Role};
 use y2p_contract::radio::FirmwareStatus;
@@ -359,6 +359,8 @@ fn apps_of(list: Programs) -> Apps {
                     _ => "Internal Storage",
                 },
                 installed: p.installed,
+                permissions: p.permissions.into_iter().map(permission).collect(),
+                revision: p.store_revision.unwrap_or(0),
             })
             .collect(),
         rejected: list
@@ -374,12 +376,27 @@ fn apps_of(list: Programs) -> Apps {
     }
 }
 
+fn permission(of: y2p_contract::programs::Permission) -> Permission {
+    use y2p_contract::programs::Permission as Platform;
+    match of {
+        Platform::Sound => Permission::Sound,
+        Platform::Network => Permission::Network,
+        Platform::Files => Permission::Files,
+        Platform::Vibration => Permission::Vibration,
+        Platform::FullAccess => Permission::FullAccess,
+    }
+}
+
+/// The newest program interface this player has.
+pub const APP_INTERFACE: u32 = y2p_contract::programs::API;
+
 /// Why a folder in `Apps` can't be used, short enough for its row.
 fn unusable(reason: &str) -> &'static str {
     match reason {
         "needs_newer_player" => "Needs an update",
         "no_program_file" => "Program missing",
         "part_of_the_system" => "Name is taken",
+        "manifest_permissions" | "manifest_home_needs_full_access" => "Permissions are wrong",
         _ => "Damaged",
     }
 }
@@ -392,6 +409,8 @@ pub fn app_request(request: &AppRequest) -> Result<(), String> {
         AppRequest::Home(id) => (["app", "home", "--id", id], 15),
         AppRequest::Remove(id) => (["app", "remove", "--id", id], 60),
         AppRequest::Install(from) => (["app", "install", "--from", from], 300),
+        // The store's own worker does these.
+        AppRequest::Store | AppRequest::Get(_) | AppRequest::Cancel => return Ok(()),
     };
     call(&args, seconds).map(|_| ()).map_err(|reason| {
         match reason.as_str() {
@@ -400,6 +419,10 @@ pub fn app_request(request: &AppRequest) -> Result<(), String> {
             "update_check" => "The player is finishing an update. Try again in a few minutes.",
             "busy" => "The player is busy. Try again in a moment.",
             "not_installed" => "It isn't installed any more.",
+            "needs_newer_player" => "It needs a newer Y2Linux. Update in Settings › System.",
+            "isolation_unavailable" => {
+                "This player can't run apps safely. Update in Settings › System."
+            }
             "timeout" => "That took too long. Please try again.",
             _ => "That didn't work. Please try again.",
         }

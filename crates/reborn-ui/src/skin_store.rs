@@ -141,7 +141,7 @@ fn connect(why: &str) -> crate::Item {
     row("Connect to Wi-Fi", "wifi", why).with_kind(RowKind::Chevron)
 }
 
-fn size(bytes: u64) -> String {
+pub(crate) fn size(bytes: u64) -> String {
     match bytes / 1000 {
         kb @ 0..=999 => format!("{} KB", kb.max(1)),
         kb => format!("{}.{} MB", kb / 1000, kb % 1000 / 100),

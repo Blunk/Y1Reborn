@@ -2,6 +2,56 @@
 //! installs, opens and removes. One program is in front: Reborn ends when an app opens and starts
 //! again after it.
 
+use crate::skin_store::{StoreList, StoreWork};
+
+/// What an app may use beyond the screen, the buttons and its own files.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Permission {
+    Sound,
+    Network,
+    Files,
+    Vibration,
+    FullAccess,
+}
+
+impl Permission {
+    /// As a manifest and the store name it.
+    pub fn named(name: &str) -> Option<Self> {
+        Some(match name {
+            "sound" => Self::Sound,
+            "network" => Self::Network,
+            "files" => Self::Files,
+            "vibration" => Self::Vibration,
+            "full_access" => Self::FullAccess,
+            _ => return None,
+        })
+    }
+    fn words(self) -> &'static str {
+        match self {
+            Self::Sound => "play sound",
+            Self::Network => "use the internet",
+            Self::Files => "read your files",
+            Self::Vibration => "vibrate",
+            Self::FullAccess => "change everything on the player",
+        }
+    }
+}
+
+/// "Can play sound and use the internet."
+pub fn may(permissions: &[Permission]) -> String {
+    if permissions.contains(&Permission::FullAccess) {
+        return "Has full access: it can change everything on the player.".into();
+    }
+    match permissions {
+        [] => "Uses only the screen and the buttons.".into(),
+        [one] => format!("Can {}.", one.words()),
+        [some @ .., last] => {
+            let some: Vec<_> = some.iter().map(|p| p.words()).collect();
+            format!("Can {} and {}.", some.join(", "), last.words())
+        }
+    }
+}
+
 /// One program that is not Reborn.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct App {
@@ -19,6 +69,53 @@ pub struct App {
     pub storage: &'static str,
     /// The version installed now, for one on a storage.
     pub installed: Option<String>,
+    pub permissions: Vec<Permission>,
+    /// The store's revision; 0 for one that came another way.
+    pub revision: u32,
+}
+
+/// An app the store offers.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct StoreApp {
+    pub id: String,
+    pub name: String,
+    pub author: String,
+    pub description: String,
+    pub version: String,
+    pub revision: u32,
+    /// The package's bytes.
+    pub size: u64,
+    pub permissions: Vec<Permission>,
+    /// It is made for a newer player than this one.
+    pub too_new: bool,
+}
+
+/// The app store as the screen knows it (docs/APP-STORE.md).
+#[derive(Clone, Debug, Default)]
+pub struct AppStore {
+    pub list: StoreList,
+    pub apps: Vec<StoreApp>,
+    /// Apps taken back: (id, up to this revision, why).
+    pub withdrawn: Vec<(String, u32, String)>,
+    pub work: Option<StoreWork>,
+}
+
+impl AppStore {
+    pub fn app(&self, id: &str) -> Option<&StoreApp> {
+        self.apps.iter().find(|a| a.id == id)
+    }
+    /// Why the store took this app back, when it came from there.
+    pub fn withdrawn(&self, app: &App) -> Option<&str> {
+        self.withdrawn
+            .iter()
+            .find(|(id, last, _)| app.revision > 0 && *id == app.id && app.revision <= *last)
+            .map(|(_, _, why)| &**why)
+    }
+    /// The store has a newer revision of this app of its own.
+    pub fn update(&self, app: &App) -> Option<&StoreApp> {
+        let newer = |offer: &&StoreApp| app.revision > 0 && offer.revision > app.revision;
+        self.app(&app.id).filter(newer)
+    }
 }
 
 /// What `y2-platform app list` tells.
@@ -34,10 +131,6 @@ pub struct Apps {
 }
 
 impl Apps {
-    /// Something to show on the Apps page.
-    pub fn any(&self) -> bool {
-        !self.apps.is_empty() || !self.rejected.is_empty()
-    }
     pub fn installed(&self, id: &str) -> Option<&App> {
         self.apps.iter().find(|a| a.from.is_none() && a.id == id)
     }
@@ -55,4 +148,10 @@ pub enum AppRequest {
     Remove(String),
     /// Start this home with the player from now on.
     Home(String),
+    /// Ask for the store's list when it is due.
+    Store,
+    /// Install or update from the store.
+    Get(String),
+    /// Stop that download.
+    Cancel,
 }

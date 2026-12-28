@@ -8,8 +8,20 @@ use std::{
     sync::atomic::{AtomicBool, AtomicU64, Ordering},
 };
 
-/// Where the store lies (GitHub Pages of Y2Reborn: `site/skins/store/`).
-pub const STORE: &str = "https://schulzcode.github.io/Y2Reborn/skins/store/";
+/// Where a store lies (GitHub Pages of Y2Reborn), and the variable that names another place for
+/// tests on the host.
+pub struct Store(&'static str, &'static str);
+
+/// `site/skins/store/`.
+pub const SKINS: Store = Store(
+    "https://schulzcode.github.io/Y2Reborn/skins/store/",
+    "REBORN_SKIN_STORE",
+);
+/// `site/apps/store/`.
+pub const APPS: Store = Store(
+    "https://schulzcode.github.io/Y2Reborn/apps/store/",
+    "REBORN_APP_STORE",
+);
 const CATALOG: &str = "catalog.signed";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -30,13 +42,8 @@ pub struct Progress {
     pub cancel: AtomicBool,
 }
 
-/// The store's address; `REBORN_SKIN_STORE` names another for tests on the host.
-fn base() -> String {
-    std::env::var("REBORN_SKIN_STORE").unwrap_or_else(|_| STORE.into())
-}
-
-fn get(path: &str, limit: u64, progress: &Progress) -> Result<Vec<u8>, Error> {
-    let base = base();
+fn get(store: &Store, path: &str, limit: u64, progress: &Progress) -> Result<Vec<u8>, Error> {
+    let base = std::env::var(store.1).unwrap_or_else(|_| store.0.into());
     let protocols = if base.starts_with("http://127.0.0.1:") {
         "=http"
     } else {
@@ -88,13 +95,19 @@ fn get(path: &str, limit: u64, progress: &Progress) -> Result<Vec<u8>, Error> {
 }
 
 /// The catalogue as served, not yet verified (`Catalog::read`).
-pub fn catalog(progress: &Progress) -> Result<Vec<u8>, Error> {
-    get(CATALOG, CATALOG_MAX, progress)
+pub fn catalog(store: &Store, progress: &Progress) -> Result<Vec<u8>, Error> {
+    get(store, CATALOG, CATALOG_MAX, progress)
 }
 
 /// The file at `path`, whose SHA-256 the catalogue gives.
-pub fn file(path: &str, hash: &str, limit: u64, progress: &Progress) -> Result<Vec<u8>, Error> {
-    let bytes = get(path, limit, progress)?;
+pub fn file(
+    store: &Store,
+    path: &str,
+    hash: &str,
+    limit: u64,
+    progress: &Progress,
+) -> Result<Vec<u8>, Error> {
+    let bytes = get(store, path, limit, progress)?;
     if sha256(&bytes) != hash.to_ascii_lowercase() {
         return Err(Error::Damaged);
     }

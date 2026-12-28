@@ -112,7 +112,7 @@ pub fn valid_id(id: &str) -> bool {
 }
 
 /// A path below the store's address: plain names only.
-fn valid_path(path: &str) -> bool {
+pub(crate) fn valid_path(path: &str) -> bool {
     path.len() <= 200
         && path.split('/').all(|part| {
             !part.is_empty()
@@ -124,7 +124,7 @@ fn valid_path(path: &str) -> bool {
 }
 
 /// One line of text for the screen: no control characters, at most `max` characters.
-fn plain(text: &str, max: usize) -> String {
+pub(crate) fn plain(text: &str, max: usize) -> String {
     text.split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
@@ -175,38 +175,47 @@ impl Entry {
     }
 }
 
+/// What a signed file of the kind `magic` says, once the signature of one of `keys` holds.
+pub(crate) fn signed<'a>(
+    bytes: &'a [u8],
+    magic: &str,
+    keys: &[Key],
+) -> Result<&'a [u8], &'static str> {
+    let end = bytes
+        .iter()
+        .position(|b| *b == b'\n')
+        .ok_or("not a catalogue")?;
+    let line = std::str::from_utf8(&bytes[..end]).map_err(|_| "not a catalogue")?;
+    let json = &bytes[end + 1..];
+    let mut words = line.split(' ');
+    if words.next() != Some(magic) {
+        return Err("not a catalogue");
+    }
+    let name = words.next().unwrap_or_default();
+    let signature = words.next().and_then(unhex::<64>);
+    let (Some(signature), None) = (signature, words.next()) else {
+        return Err("not a catalogue");
+    };
+    let key = keys
+        .iter()
+        .find(|(id, _)| *id == name)
+        .and_then(|(_, key)| unhex::<32>(key))
+        .ok_or("unknown key")?;
+    let mut signed = Vec::with_capacity(magic.len() + 1 + json.len());
+    signed.extend_from_slice(magic.as_bytes());
+    signed.push(b'\n');
+    signed.extend_from_slice(json);
+    PublicKey::new(key)
+        .verify(&signed, &Signature::new(signature))
+        .map_err(|_| "wrong signature")?;
+    Ok(json)
+}
+
 impl Catalog {
     /// The catalogue in `bytes`, once its signature holds. An entry this Reborn can't read is left
     /// out; everything else wrong refuses the whole file.
     pub fn read(bytes: &[u8], keys: &[Key]) -> Result<Self, &'static str> {
-        let end = bytes
-            .iter()
-            .position(|b| *b == b'\n')
-            .ok_or("not a catalogue")?;
-        let line = std::str::from_utf8(&bytes[..end]).map_err(|_| "not a catalogue")?;
-        let json = &bytes[end + 1..];
-        let mut words = line.split(' ');
-        if words.next() != Some(MAGIC) {
-            return Err("not a catalogue");
-        }
-        let name = words.next().unwrap_or_default();
-        let signature = words.next().and_then(unhex::<64>);
-        let (Some(signature), None) = (signature, words.next()) else {
-            return Err("not a catalogue");
-        };
-        let key = keys
-            .iter()
-            .find(|(id, _)| *id == name)
-            .and_then(|(_, key)| unhex::<32>(key))
-            .ok_or("unknown key")?;
-        let mut signed = Vec::with_capacity(MAGIC.len() + 1 + json.len());
-        signed.extend_from_slice(MAGIC.as_bytes());
-        signed.push(b'\n');
-        signed.extend_from_slice(json);
-        PublicKey::new(key)
-            .verify(&signed, &Signature::new(signature))
-            .map_err(|_| "wrong signature")?;
-        // Authentic from here.
+        let json = signed(bytes, MAGIC, keys)?;
         let document: Document = serde_json::from_slice(json).map_err(|_| "unreadable")?;
         if document.schema != SCHEMA {
             return Err("made for a newer Reborn");

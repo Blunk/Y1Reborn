@@ -62,12 +62,23 @@ fn every_published_skin_downloads_and_installs() {
         }
     });
     let progress = fetch::Progress::default();
-    let list = Catalog::read(&fetch::catalog(&progress).unwrap(), catalog::KEYS).unwrap();
+    let list = Catalog::read(
+        &fetch::catalog(&fetch::SKINS, &progress).unwrap(),
+        catalog::KEYS,
+    )
+    .unwrap();
     assert!(!list.skins.is_empty());
     let skins = std::env::temp_dir().join(format!("reborn-published-{}", std::process::id()));
     let _ = fs::remove_dir_all(&skins);
     for entry in &list.skins {
-        let gzip = fetch::file(&entry.package, &entry.sha256, entry.size, &progress).unwrap();
+        let gzip = fetch::file(
+            &fetch::SKINS,
+            &entry.package,
+            &entry.sha256,
+            entry.size,
+            &progress,
+        )
+        .unwrap();
         assert_eq!(progress.bytes.load(Ordering::Relaxed), entry.size);
         install::install(&skins, entry, &gzip, &|dir| {
             let there = dir.join("skin.json").is_file();
@@ -79,13 +90,21 @@ fn every_published_skin_downloads_and_installs() {
         assert!(!install::edited(&dir));
         for picture in &entry.pictures {
             let limit = catalog::PICTURE_MAX;
-            assert!(fetch::file(&picture.path, &picture.sha256, limit, &progress).is_ok());
+            assert!(fetch::file(
+                &fetch::SKINS,
+                &picture.path,
+                &picture.sha256,
+                limit,
+                &progress
+            )
+            .is_ok());
         }
     }
     assert_eq!(fs::read_dir(&skins).unwrap().count(), list.skins.len());
     fs::remove_dir_all(&skins).unwrap();
 
-    let file = |path: &str, limit| fetch::file(path, &"0".repeat(64), limit, &progress);
+    let file =
+        |path: &str, limit| fetch::file(&fetch::SKINS, path, &"0".repeat(64), limit, &progress);
     assert_eq!(file("nothing", 100), Err(fetch::Error::Missing));
     assert_eq!(
         file(&list.skins[0].package, 1 << 20),

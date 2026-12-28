@@ -15,7 +15,8 @@ const PICTURE: &str = "skin-store-";
 /// The highest list number seen: an older one is refused, so nobody can hide a withdrawal.
 const SERIAL: &str = "state/skin-store.json";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const LIST_BROKEN: &str = "The store's list can't be trusted right now. Try again later.";
+pub(super) const LIST_BROKEN: &str =
+    "The store's list can't be trusted right now. Try again later.";
 
 /// One thread at a time looks into or changes the Skins folders.
 static FOLDERS: Mutex<()> = Mutex::new(());
@@ -74,7 +75,7 @@ struct Seen {
     serial: u64,
 }
 
-fn words(error: &fetch::Error) -> &'static str {
+pub(super) fn words(error: &fetch::Error) -> &'static str {
     match error {
         fetch::Error::Offline => "The store can't be reached. Check Wi-Fi and try again.",
         fetch::Error::Missing => "The store doesn't have it right now. Try again later.",
@@ -86,22 +87,25 @@ fn words(error: &fetch::Error) -> &'static str {
 /// The list in `bytes`, when its signature holds and it is no older than one seen before.
 fn trusted(bytes: &[u8], root: &Path, keys: &[catalog::Key]) -> Result<Catalog, String> {
     let list = Catalog::read(bytes, keys).map_err(|_| LIST_BROKEN.to_owned())?;
-    let path = root.join(SERIAL);
-    let seen: Seen = fs::read(&path)
+    no_older(&root.join(SERIAL), list.serial)?;
+    Ok(list)
+}
+
+/// Refuse a list older than the newest seen, whose number is kept in `path`.
+pub(super) fn no_older(path: &Path, serial: u64) -> Result<(), String> {
+    let seen: Seen = fs::read(path)
         .ok()
         .and_then(|bytes| serde_json::from_slice(&bytes).ok())
         .unwrap_or_default();
-    if list.serial < seen.serial {
+    if serial < seen.serial {
         return Err(LIST_BROKEN.into());
     }
-    if list.serial > seen.serial {
-        let now = Seen {
-            serial: list.serial,
-        };
+    if serial > seen.serial {
+        let now = Seen { serial };
         let text = serde_json::to_vec(&now).map_err(|e| e.to_string())?;
-        replace(&path, &text).map_err(|e| e.to_string())?;
+        replace(path, &text).map_err(|e| e.to_string())?;
     }
-    Ok(list)
+    Ok(())
 }
 
 /// Write a small file whole or not at all.
@@ -114,7 +118,8 @@ pub(crate) fn replace(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
 }
 
 fn fetch_list(root: &Path) -> Result<Catalog, String> {
-    let bytes = fetch::catalog(&fetch::Progress::default()).map_err(|e| words(&e).to_owned())?;
+    let bytes = fetch::catalog(&fetch::SKINS, &fetch::Progress::default())
+        .map_err(|e| words(&e).to_owned())?;
     let list = trusted(&bytes, root, catalog::KEYS)?;
     let _ = replace(&root.join("cache").join(LIST), &bytes);
     Ok(list)
@@ -132,7 +137,14 @@ fn load_picture(cache: &Path, picture: &reborn_store::Picture) -> Option<(u32, u
     let kept = fs::read(&path).is_ok_and(|bytes| reborn_store::sha256(&bytes) == hash);
     if !kept {
         let progress = fetch::Progress::default();
-        let bytes = fetch::file(&picture.path, &hash, catalog::PICTURE_MAX, &progress).ok()?;
+        let bytes = fetch::file(
+            &fetch::SKINS,
+            &picture.path,
+            &hash,
+            catalog::PICTURE_MAX,
+            &progress,
+        )
+        .ok()?;
         forget_old_pictures(cache);
         replace(&path, &bytes).ok()?;
     }
@@ -158,7 +170,7 @@ fn forget_old_pictures(cache: &Path) {
     }
 }
 
-fn thread<T: Send + 'static>(
+pub(super) fn thread<T: Send + 'static>(
     work: impl FnOnce() -> T + Send + 'static,
 ) -> Result<Receiver<T>, String> {
     let (tx, rx) = sync_channel(1);
@@ -172,7 +184,7 @@ fn thread<T: Send + 'static>(
 }
 
 /// A finished thread's answer; `Err`: it ended without one.
-fn answer<T>(slot: &mut Option<Receiver<T>>) -> Option<Result<T, ()>> {
+pub(super) fn answer<T>(slot: &mut Option<Receiver<T>>) -> Option<Result<T, ()>> {
     let result = match slot.as_ref()?.try_recv() {
         Ok(value) => Ok(value),
         Err(TryRecvError::Empty) => return None,
@@ -325,8 +337,14 @@ impl Runtime {
         let progress = Arc::new(fetch::Progress::default());
         let shown = progress.clone();
         let done = thread(move || {
-            let gzip = fetch::file(&entry.package, &entry.sha256, entry.size, &progress)
-                .map_err(|e| words(&e).to_owned())?;
+            let gzip = fetch::file(
+                &fetch::SKINS,
+                &entry.package,
+                &entry.sha256,
+                entry.size,
+                &progress,
+            )
+            .map_err(|e| words(&e).to_owned())?;
             place.change(|skins| {
                 install::install(skins, &entry, &gzip, &|dir| {
                     let decode = |path: &Path, w, h| reborn_media::decode_image(path, w, h);

@@ -136,7 +136,11 @@ impl Runtime {
                 self.model.playback = PlaybackState::Stopped;
             }
             Effect::CancelDownload => client::abort_download(),
-            Effect::Apps(request) => self.apps_request(request)?,
+            Effect::Apps(request) => {
+                if let Err(why) = self.apps_request(request) {
+                    self.ui.flash(why);
+                }
+            }
             Effect::Store(request) => {
                 if let Err(why) = self.store_request(request) {
                     self.ui.flash(why);

@@ -692,6 +692,7 @@ pub struct Ui {
     pub themes: Vec<skin::SkinInfo>,
     /// The skin store's list and the skins on the player (docs/SKIN-STORE.md).
     pub store: reborn_core::skin_store::SkinStore,
+    pub app_store: reborn_core::apps::AppStore,
     /// Headphone profile files, as last scanned for the profile list.
     pub eq_profiles: Vec<reborn_core::eq::ProfileFile>,
 }
