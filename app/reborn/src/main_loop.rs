@@ -299,7 +299,6 @@ pub(crate) fn run() -> Result<(), String> {
         apps_reply: Some(crate::runtime::list_apps()),
         skin_store: Default::default(),
         skin_on_trial: false,
-        skin_refused_start: false,
         platform_observed: false,
         announced_setup: false,
         asked_reports: false,

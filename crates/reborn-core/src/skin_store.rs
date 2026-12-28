@@ -60,6 +60,8 @@ pub struct SkinStore {
     pub skins: Vec<StoreSkin>,
     pub own: Vec<OwnSkin>,
     pub work: Option<StoreWork>,
+    /// The chosen skin ended the last starts of Reborn and waits to be chosen again.
+    pub held_back: Option<String>,
     /// The picture ready to draw: a skin and which of its pictures.
     pub picture: Option<(String, usize)>,
 }

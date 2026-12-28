@@ -160,6 +160,19 @@ fn a_chosen_skin_that_is_gone_leads_the_list() {
 }
 
 #[test]
+fn a_skin_that_kept_reborn_from_starting_says_so_in_the_picker() {
+    let (mut ui, mut m) = player();
+    m.settings.theme = "hand".into();
+    ui.store.held_back = Some("hand".into());
+    let row = |ui: &Ui, key: &str| {
+        let rows = ui.rows(&m, &[]);
+        rows.into_iter().find(|r| r.key == key).unwrap().secondary
+    };
+    assert!(row(&ui, "theme_set:hand").contains("Select to try again"));
+    assert_eq!(row(&ui, "theme_set:mine"), "");
+}
+
+#[test]
 fn the_wheel_turns_the_pictures_and_only_the_ready_one_is_drawn() {
     let (mut ui, mut m) = player();
     m.navigation.filter = "skins:pictures:neon".into();

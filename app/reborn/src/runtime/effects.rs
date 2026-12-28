@@ -308,7 +308,7 @@ impl Runtime {
                 Ok(()) => {
                     skin_guard::fine(&self.root);
                     self.skin_on_trial = false;
-                    self.skin_refused_start = false;
+                    self.ui.store.held_back = None;
                     self.model.settings.theme = id;
                     self.checkpoint();
                 }

@@ -314,8 +314,6 @@ struct Runtime {
     skin_store: runtime::SkinStore,
     /// The start with the chosen skin is still being watched (`skin_guard`).
     skin_on_trial: bool,
-    /// It ended the last starts: not tried again until it is chosen.
-    skin_refused_start: bool,
     platform_observed: bool,
     /// "Internal Storage is ready" was said this start.
     announced_setup: bool,

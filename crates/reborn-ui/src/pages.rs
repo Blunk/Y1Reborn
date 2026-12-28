@@ -728,6 +728,11 @@ fn theme(ui: &Ui, m: &AppModel) -> Page {
             .problem
             .as_ref()
             .map(|_| "Can't be used · Select for why".to_owned())
+            // A message at the start is soon covered by the next one: it stands here too.
+            .or_else(|| {
+                let held = ui.store.held_back.as_deref() == Some(&*skin.id);
+                held.then(|| "Kept Reborn from starting · Select to try again".to_owned())
+            })
             .unwrap_or_default();
         rows.push(
             row(&skin.name, &format!("theme_set:{}", skin.id), detail)

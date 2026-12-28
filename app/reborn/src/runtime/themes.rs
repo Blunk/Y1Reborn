@@ -51,7 +51,7 @@ impl Runtime {
     pub(crate) fn start_saved_skin(&mut self) {
         let id = self.model.settings.theme.clone();
         if !skin_guard::may_start(&self.root, &id) {
-            self.skin_refused_start = true;
+            self.ui.store.held_back = Some(id.clone());
             self.log.emit(
                 Level::Warn,
                 "ui",
@@ -117,7 +117,7 @@ impl Runtime {
         if id.is_empty()
             || id == reborn_ui::theme::REBORN_LIGHT
             || showing
-            || self.skin_refused_start
+            || self.ui.store.held_back.is_some()
         {
             return;
         }
