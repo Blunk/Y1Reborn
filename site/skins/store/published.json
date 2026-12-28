@@ -1,5 +1,5 @@
 {
- "serial": 1798493853,
+ "serial": 1798497735,
  "skins": {
   "big-type": {
    "revision": 1,
@@ -2102,6 +2102,59 @@
    "swatch": [
     "#FAFAFA",
     "#E95420"
+   ]
+  },
+  "breeze-plasma-dark": {
+   "revision": 1,
+   "source": "fb76c8bb3e2353b62767dcc95d949228739ccb1bad5d76e464c564379ca2aa9c",
+   "recipe": 1,
+   "added": "2026-12-28",
+   "updated": "2026-12-28",
+   "package": "breeze-plasma-dark/1-skin-963d6933.tar.gz",
+   "sha256": "963d69337887dbe8ddf0837754f081943fadfc1ae1ccb4db48bb6ff39e35f0cb",
+   "size": 397087,
+   "unpacked": 828750,
+   "zip": "breeze-plasma-dark/1-skin-30f9a677.zip",
+   "pictures": [
+    {
+     "path": "breeze-plasma-dark/1-now-playing-8d7d0f3b.webp",
+     "sha256": "8d7d0f3b66fd3d80c3f61ebabfa633fdfff74fa94c3c7323f76e3d87082520bf",
+     "label": "Now Playing"
+    },
+    {
+     "path": "breeze-plasma-dark/1-home-64322c8e.webp",
+     "sha256": "64322c8e6c143444afff1c01e8610a8caa03ef10d58991c483fddb3cfe9e4c67",
+     "label": "Home"
+    },
+    {
+     "path": "breeze-plasma-dark/1-songs-cd58771a.webp",
+     "sha256": "cd58771a8b0d12b541dc6f45fd1175d8953fb1a32b278a20ae00be30bd3aad1d",
+     "label": "Songs"
+    },
+    {
+     "path": "breeze-plasma-dark/1-cover-flow-d49a5790.webp",
+     "sha256": "d49a5790e617c3b3b208890e03cf001a4c818a4d602acc689988292610454bf8",
+     "label": "Cover Flow"
+    },
+    {
+     "path": "breeze-plasma-dark/1-settings-69c59cbe.webp",
+     "sha256": "69c59cbeccca822bae910852dedd7b650cbb7f2ae33d1a271444a478e323fcf5",
+     "label": "Settings"
+    }
+   ],
+   "warnings": [],
+   "name": "Breeze Plasma Dark",
+   "author": "remlap",
+   "description": "KDE Plasma Breeze Dark with Breeze icons and Noto Sans.",
+   "version": "1.3",
+   "license": "CC0-1.0, icons LGPL-3.0-or-later, fonts OFL-1.1",
+   "needs": "",
+   "tags": [
+    "dark"
+   ],
+   "swatch": [
+    "#1B1E20",
+    "#3DAEE9"
    ]
   }
  },
