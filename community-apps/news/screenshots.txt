@@ -1,7 +1,9 @@
 wait 500
-shot 1-start
+select
+wait 200
+shot 1-menu
 wheel 1
 select
-wait 100
+wait 200
 shot 2-address
 end

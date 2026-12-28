@@ -1,5 +1,5 @@
 {
- "serial": 1798501456,
+ "serial": 1798502001,
  "apps": {
   "metronome": {
    "revision": 1,
@@ -29,19 +29,19 @@
    "commit": ""
   },
   "news": {
-   "revision": 1,
-   "source_hash": "47a34dc52901b937955b7598034ffac5ded952d13160dad4a1d24fb2b613434b",
+   "revision": 2,
+   "source_hash": "194ae505197a1c7fb49a2c27251e521663a9af2386305fffb87d8375affe3f93",
    "recipe": 1,
    "added": "2026-12-29",
    "updated": "2026-12-29",
-   "package": "news/1-app-264259a0.tar.gz",
+   "package": "news/2-app-264259a0.tar.gz",
    "sha256": "264259a0c6aacef6e20f1f86985ac30164dd167a3a7d8586b271575965ed3a8b",
    "size": 64474,
    "unpacked": 317600,
-   "zip": "news/1-app-6cefc274.zip",
+   "zip": "news/2-app-6cefc274.zip",
    "pictures": [
-    "news/1-1-start-3788d7ff.webp",
-    "news/1-2-address-4be555b3.webp"
+    "news/2-1-menu-4be555b3.webp",
+    "news/2-2-address-4fb3eb1e.webp"
    ],
    "name": "News",
    "author": "Y2Linux",

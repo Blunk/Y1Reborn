@@ -59,9 +59,9 @@ function detail(app) {
   if (!box.open) box.showModal();
 }
 
-function card(app) {
+function card(app, index) {
   return make('li', {}, make('button', { className: 'skin', type: 'button', onclick: () => detail(app) },
-    make('img', { src: STORE + app.pictures[0], alt: `A screen of ${app.name}`, loading: 'lazy', width: 480, height: 360 }),
+    make('img', { src: STORE + app.pictures[0], alt: `A screen of ${app.name}`, loading: index < 6 ? 'eager' : 'lazy', width: 480, height: 360 }),
     make('strong', {}, app.name), make('span', {}, may(app.permissions))));
 }
 

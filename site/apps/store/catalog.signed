@@ -1,7 +1,7 @@
-y2reborn-apps/1 apps-2026-a 06197566a333b682dc2791c9100656bf4c4ac390f11ab3a0d785f1028b845ee7571cd22434a59dee10902912224f42afe411d5246a82a5561b3ebd6a22961d05
+y2reborn-apps/1 apps-2026-a fa1b86e5179f3ec710c2bc80f998a1e6707f5a88e3c111d352a2f251647d308417e4a801c7dbd00b5900e82e4317a87287a3a7d9e01932dde8d6d3af3fe40b06
 {
  "schema": 1,
- "serial": 1798501456,
+ "serial": 1798502001,
  "apps": [
   {
    "id": "metronome",
@@ -31,17 +31,17 @@ y2reborn-apps/1 apps-2026-a 06197566a333b682dc2791c9100656bf4c4ac390f11ab3a0d785
   },
   {
    "id": "news",
-   "revision": 1,
+   "revision": 2,
    "added": "2026-12-29",
    "updated": "2026-12-29",
-   "package": "news/1-app-264259a0.tar.gz",
+   "package": "news/2-app-264259a0.tar.gz",
    "sha256": "264259a0c6aacef6e20f1f86985ac30164dd167a3a7d8586b271575965ed3a8b",
    "size": 64474,
    "unpacked": 317600,
-   "zip": "news/1-app-6cefc274.zip",
+   "zip": "news/2-app-6cefc274.zip",
    "pictures": [
-    "news/1-1-start-3788d7ff.webp",
-    "news/1-2-address-4be555b3.webp"
+    "news/2-1-menu-4be555b3.webp",
+    "news/2-2-address-4fb3eb1e.webp"
    ],
    "name": "News",
    "author": "Y2Linux",
