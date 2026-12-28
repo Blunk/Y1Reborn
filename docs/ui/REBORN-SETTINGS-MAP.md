@@ -144,6 +144,11 @@ be played here (WMA, DSD), so they aren't in your library.", Y2Reborn #104); wit
 counterparts, glass to black, greys turned around, bright colours darkened to 4.5:1; covers untouched). Type on an
 accent fill uses `color::ON_ACCENT`, which stays white there.
 
+Skin's **Get Skins** ([the skin store](../SKIN-STORE.md)) and each skin's own page (hold Select on it in the picker)
+are pages of `Screen::Theme` with the filters `skins:store`, `skins:id:<id>`, `skins:pictures:<id>`,
+`skins:remove:<id>` and `skins:replace:<id>` (`reborn_ui::skin_store`, drawn by `views_store`, in every skin in
+Reborn's own look). It stands in the picker, after Reborn's two looks, because that is where one looks for another skin.
+
 Battery's **Battery Saver** (power plan 2026-11; on Display until Settings v2; a picker: Off, **At 15 %** by default, On) caps the screen at
 30 % brightness and 15 s without a button press and stops Reborn's animation (`Ui::ui_motion`); the music and the
 listener's own Brightness and Screen Off After stay as set. At 15 % turns it on while the battery is at or below

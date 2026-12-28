@@ -50,9 +50,10 @@ skins. Written in Rust, it decodes with FFmpeg, draws with OpenGL ES on the Y2's
   ([guide](https://github.com/SchulzCode/Y2Linux/blob/main/docs/LASTFM.md)).
 
 **Making it yours**
-- **Twenty-two skins** (Classic, Video, Colour, Mono, Nano Glass, Walkman, Terminal, Winamp, Paper, Big Type,
-  Cassette, Neon Night, Zune, Bunny Bow, Pixel Quest, Gilded Grove, Luna XP and five Mini colours), and more by copying a skin folder into `Skins` on the player
-  ([how to make one](docs/skins.md)).
+- **Twenty-two skins** (Classic, Video, Colour, Mono, Nano Glass, Tangerine, Terminal, Green Display, Paper, Big Type,
+  Cassette, Neon Night, Lowercase, Bunny Bow, Pixel Quest, Gilded Grove, Luna XP and five Mini colours), and more from the community in
+  **Get Skins** on the player or in the [gallery](https://schulzcode.github.io/Y2Reborn/skins/). Copying a folder into `Skins`
+  works too ([how to make one](docs/skins.md), [how the store works](docs/SKIN-STORE.md)).
 - Settings in eight places that say what they hold, a line under every page that explains the setting in focus,
   and a longer explanation with Restore Default when you hold the centre button on it.
 - Cover Flow on or off, how albums are sorted, lists that wrap around, a wheel click, haptic ticks, and Buttons:
