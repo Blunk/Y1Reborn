@@ -1,6 +1,6 @@
-"""The skin store's signing keys and the signed catalogue (crates/reborn-store/src/catalog.rs reads it).
+"""The stores' signing keys and the signed catalogue (crates/reborn-store/src/catalog.rs reads it).
 
-The keys sign skins only, never a system update. They live outside the repository, readable by the owner
+These keys sign skins, and those of tools/apps/ sign apps, each only its own, never a system update. They live outside the repository, readable by the owner
 alone; `skins-2026-b` is the spare, to be moved to an offline place.
 """
 import json
@@ -28,25 +28,25 @@ def make_key(key_id: str) -> str:
     return json.loads(path.read_text())["public"]
 
 
-def sign(body: bytes, key_id: str = KEY_IDS[0]) -> bytes:
+def sign(body: bytes, key_id: str = KEY_IDS[0], magic: bytes = MAGIC) -> bytes:
     """The signed file for the catalogue `body` (JSON)."""
     path = FOLDER / f"{key_id}.json"
     if not path.exists():
         raise SystemExit(f"no signing key at {path}")
     key = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(json.loads(path.read_text())["private"]))
-    signature = key.sign(MAGIC + b"\n" + body).hex()
-    return MAGIC + f" {key_id} {signature}\n".encode() + body
+    signature = key.sign(magic + b"\n" + body).hex()
+    return magic + f" {key_id} {signature}\n".encode() + body
 
 
-def read(signed: bytes, public: dict[str, str]) -> dict:
+def read(signed: bytes, public: dict[str, str], expected: bytes = MAGIC) -> dict:
     """The catalogue in a signed file, once its signature holds."""
     line, _, body = signed.partition(b"\n")
     magic, key_id, signature = line.decode("ascii").split(" ")
-    if magic.encode() != MAGIC or key_id not in public:
+    if magic.encode() != expected or key_id not in public:
         raise ValueError("not a catalogue of this store")
     try:
         Ed25519PublicKey.from_public_bytes(bytes.fromhex(public[key_id])).verify(
-            bytes.fromhex(signature), MAGIC + b"\n" + body)
+            bytes.fromhex(signature), expected + b"\n" + body)
     except InvalidSignature:
         raise ValueError("wrong signature") from None
     return json.loads(body)

@@ -121,10 +121,13 @@ def comment(number: int, text: str) -> None:
     run("gh", "issue", "comment", str(number), "--body-file", "-", input=text)
 
 
-def show_pictures(number: int, shots: Path) -> list[str]:
-    """Put the screenshots on a branch of their own; their addresses."""
+def skin_pictures(shots: Path) -> list[str]:
     import render
-    names = [name for _, name, _ in render.SCREENS if (shots / f"{name}.png").is_file()]
+    return [name for _, name, _ in render.SCREENS if (shots / f"{name}.png").is_file()]
+
+
+def show_pictures(number: int, shots: Path, names: list[str]) -> list[str]:
+    """Put the screenshots on a branch of their own; their addresses."""
     with tempfile.TemporaryDirectory() as work:
         tree = Path(work, "tree")
         if run("git", "ls-remote", "--heads", "origin", PREVIEWS):
@@ -143,7 +146,7 @@ def show_pictures(number: int, shots: Path) -> list[str]:
                 (folder / f"{name}.png").write_bytes(data)
         run("git", "add", "-A", cwd=tree)
         if run("git", "status", "--porcelain", cwd=tree):
-            run("git", "commit", "-q", "-m", f"Pictures of the skin in #{number}", cwd=tree)
+            run("git", "commit", "-q", "-m", f"Pictures of #{number}", cwd=tree)
             run("git", "push", "-q", "origin", f"HEAD:refs/heads/{PREVIEWS}", cwd=tree)
         commit = run("git", "rev-parse", "HEAD", cwd=tree)
         run("git", "worktree", "remove", "--force", str(tree))
@@ -177,7 +180,7 @@ def propose(event: dict, result: Path) -> None:
     shade = "light" if red * 3 + green * 6 + blue > 1280 else "dark"
     about |= {"license": license_name, "needs": about.get("needs", ""), "submitter": login, "issue": number,
               "credits": origin, "tags": [t for t in about.get("tags", []) if t not in ("light", "dark")] + [shade]}
-    pictures = show_pictures(number, result / "shots")
+    pictures = show_pictures(number, result / "shots", skin_pictures(result / "shots"))
     branch = f"skin/issue-{number}"
     run("git", "checkout", "-q", "-B", branch)
     shutil.rmtree(folder, ignore_errors=True)

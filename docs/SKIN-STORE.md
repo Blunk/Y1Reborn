@@ -1,5 +1,7 @@
 # The skin store
 
+Apps have [a store of their own](APP-STORE.md).
+
 People find skins under **Settings → Display & Skin → Skin → Get Skins** on the player and in the
 [gallery](https://schulzcode.github.io/Y2Reborn/skins/) on the website, and share their own with
 [Submit a skin](https://schulzcode.github.io/Y2Reborn/skins/submit.html). Everything lies in this repository and on
