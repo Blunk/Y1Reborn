@@ -1557,6 +1557,9 @@ pub struct AppModel {
     #[serde(default)]
     pub history: Vec<queue::HistoryEntry>,
     pub position_ms: u64,
+    /// The entry the queue ran out on and where (`queue`, `run_out`); none for older sessions.
+    #[serde(default)]
+    pub queue_ran_out: Option<(QueueEntryId, u64)>,
     pub output: AudioOutput,
     /// The headphone jack output plays on the internal speaker now: no
     /// headphones are in and the speaker is on (#28). Set by the runtime.

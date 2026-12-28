@@ -397,13 +397,7 @@ impl Runtime {
                 self.pause();
                 Ok(())
             }
-            PlaybackAction::Resume => {
-                if self.resume_in_place() {
-                    Ok(())
-                } else {
-                    self.load()
-                }
-            }
+            PlaybackAction::Resume => self.resume(),
             PlaybackAction::Stop => {
                 // A start still opening its sink: without this it stays
                 // pending for good and every action answers "Audio output
