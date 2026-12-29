@@ -144,9 +144,6 @@ impl Runtime {
                 }
             }
             client::Reply::Snapshot(snapshot) => {
-                if self.cable_known_until.is_some_and(|at| Instant::now() < at) {
-                    self.ui.know_usb(snapshot.usb);
-                }
                 self.platform_observed = true;
                 self.platform_refresh_pending = false;
                 let health = p.snapshot.health;

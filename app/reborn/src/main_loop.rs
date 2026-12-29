@@ -938,7 +938,9 @@ impl MainLoop {
                     (Some(mut rgba), Some(renderer)) => {
                         // Shaped for the look now: a reply asked for before a skin
                         // switch gets the new shape (Y2Reborn #100).
-                        if rt.ui.round_covers() {
+                        if rt.ui.is_icon(reply.thumb) {
+                            reborn_ui::art::round_icon(&mut rgba, reborn_graphics::THUMB_SIZE);
+                        } else if rt.ui.round_covers() {
                             reborn_ui::art::round_corners(&mut rgba, reborn_graphics::THUMB_SIZE);
                         }
                         if renderer.upload_thumb(reply.thumb, &rgba).is_ok() {
@@ -1250,6 +1252,9 @@ impl MainLoop {
         rt.wifi_idle_tick();
         rt.bluetooth_idle_tick();
         self.log.heartbeat("ui", 10);
+        if rt.cable_known_until.is_some_and(|at| Instant::now() < at) {
+            rt.ui.know_usb(rt.model.platform.snapshot.usb);
+        }
         if rt.ui.observe(&rt.model) | rt.ui.expire_notice() | rt.ui.animating() {
             rt.dirty.mark_render();
         }

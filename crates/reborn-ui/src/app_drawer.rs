@@ -33,7 +33,7 @@ const COLUMN: f32 = 108.;
 const LINE: f32 = 132.;
 const LEFT: f32 = (WIDTH - COLUMNS as f32 * COLUMN + COLUMN - TILE) / 2.;
 const TOP: f32 = 52.;
-const ROUND: f32 = 0.2;
+pub(crate) const ROUND: f32 = 0.2;
 /// The tiles of apps without an icon: white reads on each, in dark looks and light ones.
 const TINTS: [u32; 8] = [
     0x3D6FD9FF, 0x2C8F6DFF, 0xC2533CFF, 0x8656C4FF, 0xB07A1CFF, 0x2787A8FF, 0xB3477DFF, 0x5A951FFF,
@@ -284,10 +284,16 @@ impl Ui {
     }
 
     pub(crate) fn want_icon(&self, key: u64, file: &str) {
+        self.icons.borrow_mut().insert(key);
         let mut wanted = self.wanted_icons.borrow_mut();
         if wanted.len() < 32 && !wanted.iter().any(|(k, _)| *k == key) {
             wanted.push((key, file.into()));
         }
+    }
+
+    /// Whether this thumbnail is an app's icon, not a cover.
+    pub fn is_icon(&self, key: u64) -> bool {
+        self.icons.borrow().contains(&key)
     }
 
     /// App icons the last `draw` could not show yet, with their file.

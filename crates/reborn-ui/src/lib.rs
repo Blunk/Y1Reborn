@@ -580,6 +580,7 @@ pub struct Ui {
     wanted: RefCell<Vec<(u64, usize)>>,
     /// Station logos the last frame wanted: thumbnail key and logo address.
     wanted_logos: RefCell<Vec<(u64, String)>>,
+    icons: RefCell<std::collections::HashSet<u64>>,
     wanted_icons: RefCell<Vec<(u64, std::path::PathBuf)>>,
     /// The app that is opening (`app_drawer`).
     launch: Option<app_drawer::Launch>,

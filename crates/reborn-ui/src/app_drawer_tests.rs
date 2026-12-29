@@ -109,6 +109,7 @@ fn an_icon_is_asked_for_until_it_is_there() {
     ui.draw(&m, &[], false);
     let wanted = ui.take_wanted_icons();
     assert_eq!(wanted.len(), 1);
+    assert!(ui.is_icon(wanted[0].0));
     ui.set_resident_thumbs(wanted.iter().map(|(key, _)| *key));
     let frame = ui.draw(&m, &[], false);
     assert!(frame.iter().any(|q| q.tex == Tex::Thumb(wanted[0].0)));

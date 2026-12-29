@@ -19,7 +19,16 @@ fn corner_coverage(x: usize, y: usize, n: usize, radius: f32) -> f32 {
 
 /// Give a square RGBA picture rounded corners by clearing alpha outside them.
 pub fn round_corners(rgba: &mut [u8], edge: usize) {
-    let radius = edge as f32 * CORNER;
+    round_by(rgba, edge, CORNER);
+}
+
+/// An app's icon as round as the drawer's tiles, in every skin.
+pub fn round_icon(rgba: &mut [u8], edge: usize) {
+    round_by(rgba, edge, crate::app_drawer::ROUND);
+}
+
+fn round_by(rgba: &mut [u8], edge: usize, corner: f32) {
+    let radius = edge as f32 * corner;
     for y in 0..edge {
         for x in 0..edge {
             if x as f32 > radius
