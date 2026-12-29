@@ -68,12 +68,12 @@ def event(login="ann", **form) -> dict:
 class Rules(unittest.TestCase):
     def test_what_is_no_part_of_an_app_is_left_out(self):
         kept = source.checked({**files(), "readme.md": b"x", ".github/workflows/a.yml": b"x", "Makefile": b"x", "build/a.c": b"x", "tests/a.c": b"x"})
-        self.assertEqual(sorted(kept), ["manifest.json", "metronome.c", "screenshots.txt"])
+        self.assertEqual(sorted(kept), ["icon.png", "manifest.json", "metronome.c", "screenshots.txt"])
 
     def test_what_a_reader_could_miss_is_refused(self):
         for name, data, word in [("a.c", "int a; /* \u202e */".encode(), "invisible"), ("b.c", b"\x7fELF\0\0", "invisible"), ("c.c", b"\xff\xfe", "UTF-8"),
                                  ("assets/run", b"x", "assets"), ("assets/a.bin", b"\x7fELF..", "no programs"), ("assets/a.dat", b"#!/bin/sh", "no programs"),
-                                 ("a b?.c", b"", "names"), ("METRONOME.C", b"", "letter case"), ("big.h", b" " * (source.CODE_MAX + 1), "1 MB")]:
+                                 ("icon.png", b"GIF89a", "not a PNG"), ("a b?.c", b"", "names"), ("METRONOME.C", b"", "letter case"), ("big.h", b" " * (source.CODE_MAX + 1), "1 MB")]:
             with self.subTest(name), self.assertRaisesRegex(Problem, word):
                 source.checked({**files(), name: data})
 
@@ -134,7 +134,7 @@ int main(void) {
             app = store.verify()["apps"][0]
             self.assertEqual((app["id"], app["permissions"], app["api"]), ("metronome", ["sound"], 2))
             with tarfile.open(work / "store" / app["package"]) as package:
-                self.assertEqual(package.getnames(), ["manifest.json", "metronome"])
+                self.assertEqual(package.getnames(), ["icon.png", "manifest.json", "metronome"])
             store.withdraw("metronome", "Too loud")
             self.assertEqual(store.verify()["apps"], [])
             self.assertIn("left out", store.publish()[0])
@@ -159,7 +159,7 @@ int main(void) {
                 submission.examine(sent, work / "result")
                 report = json.loads((work / "result/report.json").read_text())
                 self.assertEqual((report["problem"], report["commit"]), ("", commit))
-                self.assertEqual(sorted(p.name for p in (work / "result/source").iterdir()), ["manifest.json", "metronome.c", "screenshots.txt"])
+                self.assertEqual(sorted(p.name for p in (work / "result/source").iterdir()), ["icon.png", "manifest.json", "metronome.c", "screenshots.txt"])
                 done = proposed(sent, work / "result")
                 listed = json.loads((work / "apps/metronome/listing.json").read_text())
                 self.assertEqual((listed["submitter"], listed["commit"]), ("ann", commit))

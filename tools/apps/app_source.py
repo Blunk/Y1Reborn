@@ -57,7 +57,7 @@ def belongs(name: str) -> bool:
     parts = name.split("/")
     if any(part.startswith(".") for part in parts) or parts[0] in ("build", "tests", "test"):
         return False
-    return (parts[0] == "assets" or kind(name) in CODE or name in ("manifest.json", "screenshots.txt")
+    return (parts[0] == "assets" or kind(name) in CODE or name in ("manifest.json", "screenshots.txt", "icon.png")
             or (len(parts) == 1 and name.startswith(("LICENSE", "COPYING"))))
 
 
@@ -76,6 +76,8 @@ def checked(files: dict[str, bytes]) -> dict[str, bytes]:
         elif parts[0] == "assets":
             if kind(name) not in ASSETS or data[:4] == b"\x7fELF" or data[:2] == b"#!" or data[:8] == b"!<arch>\n":
                 said.append(f"`{shown}`: `assets` may hold {', '.join(sorted(ASSETS))}, and no programs")
+        elif name == "icon.png":
+            said += (problem.replace("icon.png", "`icon.png`") for problem in sdk().icon_problems(data))
         else:
             try:
                 text = data.decode("utf-8")

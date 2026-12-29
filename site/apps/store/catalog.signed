@@ -1,21 +1,21 @@
-y2reborn-apps/1 apps-2026-a fa1b86e5179f3ec710c2bc80f998a1e6707f5a88e3c111d352a2f251647d308417e4a801c7dbd00b5900e82e4317a87287a3a7d9e01932dde8d6d3af3fe40b06
+y2reborn-apps/1 apps-2026-a 1e4c93a8565262df5423fe02ba47f06d3333b4b2bc0cc6d8b0dd4025f654658a203a5094202268de7569135d078765a21578e36d3e55b921e7f30aa4aa2b3f04
 {
  "schema": 1,
- "serial": 1798502001,
+ "serial": 1798505103,
  "apps": [
   {
    "id": "metronome",
-   "revision": 1,
+   "revision": 2,
    "added": "2026-12-29",
    "updated": "2026-12-29",
-   "package": "metronome/1-app-6ee46f18.tar.gz",
-   "sha256": "6ee46f1805f725fc1b2e9b3744fc836eed511777806d2cdd6e05fd04a0706042",
-   "size": 63660,
-   "unpacked": 317111,
-   "zip": "metronome/1-app-107fa198.zip",
+   "package": "metronome/2-app-f22248cb.tar.gz",
+   "sha256": "f22248cb703c042bbbbe9b77c1386fd3578d20421aab0129f78092a01603eb67",
+   "size": 67700,
+   "unpacked": 320861,
+   "zip": "metronome/2-app-1c3b6b92.zip",
    "pictures": [
-    "metronome/1-1-start-d8796082.webp",
-    "metronome/1-2-ticking-bd9f01e9.webp"
+    "metronome/2-1-start-d8796082.webp",
+    "metronome/2-2-ticking-bd9f01e9.webp"
    ],
    "name": "Metronome",
    "author": "Y2Linux",
@@ -31,17 +31,17 @@ y2reborn-apps/1 apps-2026-a fa1b86e5179f3ec710c2bc80f998a1e6707f5a88e3c111d352a2
   },
   {
    "id": "news",
-   "revision": 2,
+   "revision": 3,
    "added": "2026-12-29",
    "updated": "2026-12-29",
-   "package": "news/2-app-264259a0.tar.gz",
-   "sha256": "264259a0c6aacef6e20f1f86985ac30164dd167a3a7d8586b271575965ed3a8b",
-   "size": 64474,
-   "unpacked": 317600,
-   "zip": "news/2-app-6cefc274.zip",
+   "package": "news/3-app-c5e549b0.tar.gz",
+   "sha256": "c5e549b02e6809367b66963f96473e7ced5c9ca75b0c13ee4d9eb750d831ca6b",
+   "size": 70166,
+   "unpacked": 323152,
+   "zip": "news/3-app-17142a06.zip",
    "pictures": [
-    "news/2-1-menu-4be555b3.webp",
-    "news/2-2-address-4fb3eb1e.webp"
+    "news/3-1-menu-4be555b3.webp",
+    "news/3-2-address-4fb3eb1e.webp"
    ],
    "name": "News",
    "author": "Y2Linux",
@@ -57,16 +57,16 @@ y2reborn-apps/1 apps-2026-a fa1b86e5179f3ec710c2bc80f998a1e6707f5a88e3c111d352a2
   },
   {
    "id": "reader",
-   "revision": 1,
+   "revision": 2,
    "added": "2026-12-29",
    "updated": "2026-12-29",
-   "package": "reader/1-app-e83003c2.tar.gz",
-   "sha256": "e83003c20f7bcfc8b2b5e8097d96f3e9a418fb1b73c4abe40629d4622d25f41a",
-   "size": 62878,
-   "unpacked": 317114,
-   "zip": "reader/1-app-f02fe893.zip",
+   "package": "reader/2-app-22af1339.tar.gz",
+   "sha256": "22af13396486a75bbeeebb731a98e21832f57c9556695be50ad8291825c403c8",
+   "size": 64400,
+   "unpacked": 318664,
+   "zip": "reader/2-app-bd4d114a.zip",
    "pictures": [
-    "reader/1-1-storages-f8e72d19.webp"
+    "reader/2-1-storages-f8e72d19.webp"
    ],
    "name": "Text Reader",
    "author": "Y2Linux",
