@@ -1757,7 +1757,7 @@ mod tests {
             {"id": "maps", "name": "Maps", "version": "1", "role": "app", "place": "sd",
              "from": "/media/sd/Apps/maps", "installed": "1"},
             {"id": "maps", "name": "Maps", "version": "2", "role": "app", "place": "internal",
-             "from": "/media/internal/Apps/maps", "installed": "1"}],
+             "from": "/media/internal/music/Apps/maps", "installed": "1"}],
             "rejected": [{"from": "/media/sd/Apps/x", "reason": "manifest_invalid"}]});
         let apps = apps_of(Programs::deserialize(&list).unwrap());
         let ids: Vec<_> = apps
