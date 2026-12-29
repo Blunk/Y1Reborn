@@ -2163,6 +2163,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             ..Default::default()
         })
     };
+    // As it is on every new player.
+    case!(
+        "46j-drawer-new",
+        at(Screen::SettingsSystem, "apps:drawer"),
+        |_, m| m.platform.snapshot.apps = Some(Default::default())
+    );
     for (name, focus, opens) in [
         ("46g-drawer", 1, false),
         ("46h-drawer-further", 8, false),

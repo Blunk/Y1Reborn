@@ -72,6 +72,8 @@ async function start() {
     if (!answer.ok) throw new Error(String(answer.status));
     const apps = parse(await answer.text());
     count.textContent = apps.length === 1 ? '1 app' : `${apps.length} apps`;
+    count.hidden = !apps.length;
+    document.getElementById('empty').hidden = apps.length > 0;
     document.getElementById('gallery').replaceChildren(...apps.map(card));
   } catch {
     count.textContent = 'The apps could not be loaded. Please try again later.';

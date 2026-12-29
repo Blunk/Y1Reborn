@@ -21,15 +21,23 @@
     <a class="keep" href="./">Apps</a>
     <a href="https://github.com/SchulzCode/Y2Linux/blob/main/docs/developer/APP-GUIDE.md">Make an app</a>
   </nav>
-  <a class="button small" href="https://github.com/SchulzCode/Y2Reborn/issues/new?template=11-app.yml">Submit an app</a>
+  <a class="button small" href="submit.html">Submit an app</a>
 </header>
 <main class="page">
   <p class="eyebrow">App store</p>
   <h1>More than music.</h1>
-  <p class="lead">On the player, open <strong>Home → Apps → Get Apps</strong>. Each app is built from its public source code, looked at by a person, and can use only what it says here.</p>
+  <p class="lead">On the player, open <strong>Home → Apps → Get Apps</strong> with Wi-Fi on. Each app is built from its public source code, looked at by a person, and can use only what it says here.</p>
   <p class="count" id="count" aria-live="polite">Loading the apps…</p>
   <noscript><p>This page needs JavaScript. The apps are also <a href="https://github.com/SchulzCode/Y2Reborn/tree/main/community-apps">on GitHub</a>.</p></noscript>
   <ul class="gallery" id="gallery"></ul>
+  <section class="drop" id="empty" hidden>
+    <h3>The store has just opened.</h3>
+    <p>There is no app in it yet. Yours could be the first: a game, a timer, a reader, whatever the Y2 is missing. The guide takes you from an empty folder to a working app.</p>
+    <div class="actions">
+      <a class="button" href="submit.html">Make and submit an app</a>
+      <a class="button ghost" href="https://github.com/SchulzCode/Y2Linux/blob/main/docs/developer/APP-GUIDE.md">Read the app guide</a>
+    </div>
+  </section>
   <dialog class="detail" id="detail" aria-labelledby="detail-name"></dialog>
 </main>
 <script type="module" src="apps.js"></script>

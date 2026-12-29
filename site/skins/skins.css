@@ -55,3 +55,14 @@ button.button:disabled { opacity: .45; cursor: default; transform: none; }
 [hidden] { display: none !important; }
 @media (max-width: 760px) { .detail-body { grid-template-columns: 1fr; } .bar nav a:not(.keep) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .skin, .drop { transition: none; } .skin:hover { transform: none; } }
+
+/* Written instructions (apps/submit.html). */
+.guide > h2 { margin-top: 2.6rem; }
+.guide .code { margin: .8rem 0; overflow-x: auto; }
+.guide .steps, .guide .ticks, .guide .links, .guide > p { max-width: 46rem; }
+.guide .ticks li, .guide .links li { margin-bottom: .55rem; }
+.guide > h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
+.guide > .code { max-width: 46rem; }
+.guide dl { display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1.2rem; margin: .9rem 0 1.2rem; }
+.guide dt { color: var(--dim); }
+.guide dd { margin: 0; }

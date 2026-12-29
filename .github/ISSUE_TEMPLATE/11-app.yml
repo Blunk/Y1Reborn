@@ -6,7 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Made with the [guide](https://github.com/SchulzCode/Y2Linux/blob/main/docs/developer/APP-GUIDE.md)? Run `y2app check` first; it finds most of what would come back.
+        New here? [Every step, from the first line to the store](https://schulzcode.github.io/Y2Reborn/apps/submit.html), and the [app guide](https://github.com/SchulzCode/Y2Linux/blob/main/docs/developer/APP-GUIDE.md).
+
+        Run `y2app check` first; it finds most of what would come back.
         Your app is built from the source you name here, then a person reads its code. **Everything here is public**, also if the app isn't accepted.
   - type: input
     id: repository
