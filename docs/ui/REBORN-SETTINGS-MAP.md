@@ -76,6 +76,10 @@ Settings                     (a line under the places says what the one in focus
    (About › Version, tapped seven times: the service menu — Sleep, Storage, Diagnostics, Restart, Power Off)
 ```
 
+**The app drawer** (`crates/reborn-ui/src/app_drawer.rs`, filter "apps:drawer") shows every installed app in two rows
+that scroll sideways: holding Back on Home opens it (elsewhere that goes Home), and so does leaving an app the same way.
+Reborn draws it in every skin's colours; no skin layout replaces it.
+
 **Apps** is not a setting but a place on Home (`crates/reborn-ui/src/apps_page.rs`, `Screen::SettingsSystem` with
 a filter "apps…"): it is there on a platform that has apps, with **Get Apps** (the store, `docs/APP-STORE.md`) first, can be
 hidden and moved in Home Menu like Videos, and opens, installs, updates and removes apps and chooses another home

@@ -10,12 +10,14 @@ use reborn_core::{AppModel, Effect, Screen};
 /// The list's filter; an installed app's page adds ":id:<id>", one on a storage ":from:<folder>",
 /// the question before removing ":remove:<id>", the one before full access ":full:<folder>".
 pub(crate) const APPS: &str = "apps";
-const INSTALLED: &str = "apps:id:";
+/// The drawer (`app_drawer`).
+pub(crate) const DRAWER: &str = "apps:drawer";
+pub(crate) const INSTALLED: &str = "apps:id:";
 const OFFERED: &str = "apps:from:";
 const REMOVE: &str = "apps:remove:";
 const FULL: &str = "apps:full:";
 /// The store's list, and with its id an app in it.
-const STORE: &str = "apps:store";
+pub(crate) const STORE: &str = "apps:store";
 const GET: &str = "apps:get:";
 
 /// A filter of `Screen::SettingsSystem` that is one of these pages.
@@ -51,6 +53,9 @@ fn of<'a>(m: &'a AppModel, filter: &str) -> Option<&'a App> {
 
 pub(crate) fn page(ui: &Ui, m: &AppModel) -> Page {
     let filter = m.navigation.filter.as_str();
+    if filter == DRAWER {
+        return crate::app_drawer::page(ui, m);
+    }
     let mut page = if filter == STORE {
         store(ui, m)
     } else if let Some(id) = filter.strip_prefix(GET) {
@@ -286,6 +291,9 @@ impl Ui {
 
     /// A row of these pages was chosen; `None`: the key is another page's.
     pub(crate) fn select_app(&mut self, m: &mut AppModel, key: &str) -> Option<Effect> {
+        if self.select_drawer(m, key) {
+            return Some(Effect::None);
+        }
         if is_page(key) {
             Self::go(m, Screen::SettingsSystem, key);
             // An app of the store may have an update, or was taken back.

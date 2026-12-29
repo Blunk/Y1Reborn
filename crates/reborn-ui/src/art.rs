@@ -49,12 +49,31 @@ pub fn thumbnail(cover: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// An app's icon: what is transparent becomes a dark tile (a thumbnail has no transparency).
+pub fn icon_tile(mut rgba: Vec<u8>) -> Vec<u8> {
+    const TILE: [u8; 3] = [0x20, 0x24, 0x2E];
+    for pixel in rgba.as_chunks_mut::<4>().0 {
+        let part = u32::from(pixel[3]);
+        for (value, tile) in pixel.iter_mut().zip(TILE) {
+            *value = ((u32::from(*value) * part + u32::from(tile) * (255 - part)) / 255) as u8;
+        }
+        pixel[3] = 255;
+    }
+    rgba
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn flat(r: u8, g: u8, b: u8) -> Vec<u8> {
         (0..160 * 160).flat_map(|_| [r, g, b, 255]).collect()
+    }
+
+    #[test]
+    fn an_icons_transparent_part_is_the_tile() {
+        let icon = icon_tile(vec![200, 100, 50, 255, 200, 100, 50, 0]);
+        assert_eq!(icon, [200, 100, 50, 255, 0x20, 0x24, 0x2E, 255]);
     }
 
     #[test]

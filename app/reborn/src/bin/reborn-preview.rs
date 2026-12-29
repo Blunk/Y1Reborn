@@ -2139,6 +2139,47 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         });
     }
     case!("46f-apps-none", at(Screen::SettingsSystem, "apps"));
+    // The drawer with more than fits, at its start, further on, and an app opening from it.
+    let many = || {
+        let names = [
+            "Metronome",
+            "Text Reader",
+            "News",
+            "Hello",
+            "Weather",
+            "Chess",
+            "Maps",
+        ];
+        let app = |name: &&str| reborn_core::apps::App {
+            id: name.to_lowercase(),
+            name: (*name).into(),
+            version: "1".into(),
+            description: "What this app does, in one line.".into(),
+            removable: true,
+            ..Default::default()
+        };
+        Some(reborn_core::apps::Apps {
+            apps: names.iter().map(app).collect(),
+            ..Default::default()
+        })
+    };
+    for (name, focus, opens) in [
+        ("46g-drawer", 1, false),
+        ("46h-drawer-further", 8, false),
+        ("46i-app-opening", 1, true),
+    ] {
+        case!(
+            name,
+            at(Screen::SettingsSystem, "apps:drawer"),
+            move |ui, m| {
+                m.platform.snapshot.apps = many();
+                m.navigation.focus = focus;
+                if opens {
+                    ui.start_launch(m, "metronome");
+                }
+            }
+        );
+    }
     let app_store = || {
         let app = |id: &str, name: &str, author: &str, permissions: &[_]| StoreApp {
             id: id.into(),

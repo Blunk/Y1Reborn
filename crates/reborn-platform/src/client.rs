@@ -360,6 +360,7 @@ fn apps_of(list: Programs) -> Apps {
                 },
                 installed: p.installed,
                 permissions: p.permissions.into_iter().map(permission).collect(),
+                icon: p.icon,
                 revision: p.store_revision.unwrap_or(0),
             })
             .collect(),

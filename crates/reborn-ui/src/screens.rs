@@ -127,6 +127,9 @@ fn native_screen(
         Screen::SettingsLibrary if !ui.share.address.is_empty() => {
             views_settings::screen(c, ui, m, tracks, interactive)
         }
+        Screen::SettingsSystem if ui.on_drawer(m) => {
+            crate::app_drawer::screen(c, ui, m, interactive)
+        }
         _ => views_system::page(c, ui, m, tracks, interactive),
     }
 }
@@ -266,6 +269,8 @@ pub(crate) fn skin_layout<'s>(
         || crate::buttons_page::face(m).is_some()
         // The store's pages hold pictures and more rows than a skin's own list may show.
         || (m.screen == Screen::Theme && crate::skin_store::is_page(&m.navigation.filter))
+        // The drawer is a gallery, which no list layout can show.
+        || ui.on_drawer(m)
         || film_playing(m)
     {
         return None;

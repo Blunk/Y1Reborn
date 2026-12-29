@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod accent;
+mod app_drawer;
 mod apps_page;
 pub mod art;
 mod boot;
@@ -20,6 +21,7 @@ mod fontdata;
 mod glyph_cache;
 mod skin_store;
 mod views_store;
+pub use app_drawer::LAUNCH;
 pub use glyph_cache::{
     available as cjk_font_available, set_budget as set_glyph_budget, GLYPHS_PER_FRAME,
 };
@@ -578,6 +580,9 @@ pub struct Ui {
     wanted: RefCell<Vec<(u64, usize)>>,
     /// Station logos the last frame wanted: thumbnail key and logo address.
     wanted_logos: RefCell<Vec<(u64, String)>>,
+    wanted_icons: RefCell<Vec<(u64, std::path::PathBuf)>>,
+    /// The app that is opening (`app_drawer`).
+    launch: Option<app_drawer::Launch>,
     counts: RefCell<CountsCache>,
     /// Whether the library holds a book and a film, looked for once per library: Home asks on
     /// every frame while the playing wave moves, and finding out reads every song of a library

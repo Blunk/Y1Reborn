@@ -113,7 +113,11 @@ pub enum Art {
     Track(Key),
     // The benchmark build shares this file and decodes covers only.
     #[allow(dead_code)]
-    Logo(PathBuf),
+    Logo {
+        file: PathBuf,
+        /// An app's icon, which fills its square; a station's logo gets a tile.
+        icon: bool,
+    },
 }
 impl From<Key> for Art {
     fn from(key: Key) -> Self {
@@ -121,17 +125,20 @@ impl From<Key> for Art {
     }
 }
 impl Art {
-    /// The picture as a `side` x `side` RGBA square: a cover, or a logo on its tile.
+    /// The picture as a `side` x `side` RGBA square: a cover, a logo on its tile, or an icon.
     fn load(&self, side: usize, cancel: &Cancel) -> Option<Vec<u8>> {
         match self {
             Self::Track(key) => key.load_cover(side, cancel),
-            Self::Logo(path) => {
+            Self::Logo { file, icon } => {
                 let _cpu_hint = reborn_platform::workload::CpuWorkloadLease::acquire_workload_hint(
                     reborn_platform::workload::Class::ArtworkDecode,
                 );
-                reborn_media::logo_image(path, side as u32)
+                reborn_media::logo_image(file, side as u32)
                     .ok()
-                    .and_then(|fitted| reborn_ui::art::logo_tile(&fitted))
+                    .and_then(|fitted| match icon {
+                        true => Some(reborn_ui::art::icon_tile(fitted)),
+                        false => reborn_ui::art::logo_tile(&fitted),
+                    })
             }
         }
     }
@@ -139,14 +146,14 @@ impl Art {
     fn folder_revision(&self) -> u64 {
         match self {
             Self::Track(key) => key.folder_revision(),
-            Self::Logo(_) => 0,
+            Self::Logo { .. } => 0,
         }
     }
     /// Size and modification time of the source, part of a cache file's name.
     fn revision(&self) -> (u64, i64) {
         match self {
             Self::Track(key) => key.revision(),
-            Self::Logo(path) => std::fs::metadata(path)
+            Self::Logo { file, .. } => std::fs::metadata(file)
                 .map(|m| {
                     (
                         m.len(),
@@ -971,7 +978,7 @@ mod tests {
                 names.push_str(&format!("{key:016x}\tno logo\t{}\n", s.name));
                 continue;
             };
-            let tile = Art::Logo(file).load(ART_SIZE, &Cancel::new().unwrap());
+            let tile = Art::Logo { file, icon: false }.load(ART_SIZE, &Cancel::new().unwrap());
             if let Some(tile) = &tile {
                 tiles += 1;
                 std::fs::write(out.join(format!("{key:016x}.rgba")), tile).unwrap();

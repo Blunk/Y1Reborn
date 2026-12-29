@@ -70,6 +70,8 @@ pub struct App {
     /// The version installed now, for one on a storage.
     pub installed: Option<String>,
     pub permissions: Vec<Permission>,
+    /// Its picture's file, when it has one.
+    pub icon: Option<String>,
     /// The store's revision; 0 for one that came another way.
     pub revision: u32,
 }

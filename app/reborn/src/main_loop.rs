@@ -270,6 +270,7 @@ pub(crate) fn run() -> Result<(), String> {
     )
     .map_err(|e| e.to_string())?;
     let background = background::Gate::new(&model.settings.music_directory, &model.sources);
+    let booting = headless || reborn_platform::contract::boot_screen_is_up();
     let mut rt = Runtime {
         queued_platform: None,
         update_idle_since: None,
@@ -303,7 +304,13 @@ pub(crate) fn run() -> Result<(), String> {
         platform_observed: false,
         announced_setup: false,
         asked_reports: false,
-        boot_fade: reborn_ui::BOOT_FADE_FRAMES,
+        // After an app (or a restart) no boot screen is up whose place the first frame takes.
+        boot_fade: if booting {
+            reborn_ui::BOOT_FADE_FRAMES
+        } else {
+            0
+        },
+        booting,
         thumbs: if headless {
             None
         } else {
@@ -402,6 +409,7 @@ pub(crate) fn run() -> Result<(), String> {
         // own look for this session; the choice stays for the next start.
         rt.start_saved_skin();
     }
+    rt.after_app();
     startup_phase(&log, process_started, "runtime_ready");
     let last_snapshot = Arc::new(Mutex::new(json!({"starting":true})));
     let watcher = last_snapshot.clone();
@@ -981,7 +989,7 @@ impl MainLoop {
                     if file.exists() {
                         jobs.push(artwork::Job {
                             thumb: key,
-                            art: artwork::Art::Logo(file),
+                            art: artwork::Art::Logo { file, icon: false },
                             cache: cache.clone(),
                         });
                     } else if rt.ui.radio.online {
@@ -990,6 +998,12 @@ impl MainLoop {
                         }
                     }
                 }
+                let icons = rt.ui.take_wanted_icons().into_iter();
+                jobs.extend(icons.map(|(thumb, file)| artwork::Job {
+                    thumb,
+                    art: artwork::Art::Logo { file, icon: true },
+                    cache: cache.clone(),
+                }));
                 if !jobs.is_empty() {
                     worker.want(jobs);
                 }
@@ -1009,7 +1023,7 @@ impl MainLoop {
                                 rt.radio_art_pending = Some(key);
                                 worker.want_cover(artwork::Job {
                                     thumb: key,
-                                    art: artwork::Art::Logo(file),
+                                    art: artwork::Art::Logo { file, icon: false },
                                     cache: cache.clone(),
                                 });
                             }

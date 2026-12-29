@@ -3,6 +3,11 @@ use crate::*;
 use reborn_core::apps::{AppRequest, Apps};
 use std::sync::mpsc::{sync_channel, Receiver};
 
+/// The last frame of an app's opening page reaches the panel within this.
+const LAST_FRAME: Duration = Duration::from_millis(60);
+/// The first frame after an app waits this long for the list of apps.
+const LISTED_WITHIN: Duration = Duration::from_millis(500);
+
 /// How a request went (`None`: only the list was asked for), and the apps there are after it.
 pub(crate) type AppReply = Receiver<(Option<(AppRequest, Result<(), String>)>, Option<Apps>)>;
 
@@ -35,12 +40,21 @@ impl Runtime {
         if self.model.platform.apps_busy || self.app_store.busy() {
             return Err("Try again in a moment.".into());
         }
+        let opens = matches!(request, AppRequest::Open(_));
+        if let AppRequest::Open(id) = &request {
+            self.ui.start_launch(&self.model, id);
+            self.dirty.mark_render();
+        }
         // An app starts with everything saved: Reborn is told to end when it opens.
         self.checkpoint();
         let (tx, rx) = sync_channel(1);
         thread::Builder::new()
             .name("apps".into())
             .spawn(move || {
+                if opens {
+                    // Its page grows meanwhile; what is shown then stays until the app draws.
+                    thread::sleep(reborn_ui::LAUNCH + LAST_FRAME);
+                }
                 let result = client::app_request(&request);
                 let _ = tx.send((Some((request, result)), client::apps()));
             })
@@ -50,7 +64,23 @@ impl Runtime {
         Ok(())
     }
 
+    /// The owner left an app with Back held: its tile among the others, without a frame of Home.
+    pub(crate) fn after_app(&mut self) {
+        let Ok(left) = std::env::var("Y2_SESSION_APPS") else {
+            return;
+        };
+        let list = self.apps_reply.as_ref();
+        if let Some((_, apps)) = list.and_then(|r| r.recv_timeout(LISTED_WITHIN).ok()) {
+            self.apps_reply = None;
+            self.model.platform.snapshot.apps = apps;
+        }
+        self.ui.open_drawer(&mut self.model, Some(&left));
+    }
+
     pub(crate) fn poll_apps(&mut self) {
+        if self.ui.end_launch(false) {
+            self.dirty.mark_render();
+        }
         let Some((done, apps)) = self.apps_reply.as_ref().and_then(|r| r.try_recv().ok()) else {
             return;
         };
@@ -72,7 +102,10 @@ impl Runtime {
                 | AppRequest::Get(_)
                 | AppRequest::Cancel => {}
             },
-            Err(why) => self.ui.flash(why),
+            Err(why) => {
+                self.ui.end_launch(true);
+                self.ui.flash(why)
+            }
         }
     }
 }

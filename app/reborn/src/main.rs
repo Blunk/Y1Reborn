@@ -322,6 +322,8 @@ struct Runtime {
     asked_reports: bool,
     /// Remaining frames of the first-frame fade from the boot mark into the UI.
     boot_fade: u8,
+    /// This is the player's start, not the way back from an app.
+    booting: bool,
     thumbs: Option<artwork::Worker>,
     playback: playback::Playback,
     log: Observer,

@@ -709,6 +709,11 @@ impl Ui {
         self.resident = keys.into_iter().collect();
     }
 
+    /// The cable's state from before: Reborn is back from an app, nothing was plugged in.
+    pub fn know_usb(&mut self, usb: UsbTransfer) {
+        self.usb_state = Some(usb);
+    }
+
     pub(crate) fn thumb_resident(&self, key: u64) -> bool {
         self.resident.contains(&key)
     }

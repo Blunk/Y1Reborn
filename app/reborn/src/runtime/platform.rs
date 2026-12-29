@@ -144,6 +144,9 @@ impl Runtime {
                 }
             }
             client::Reply::Snapshot(snapshot) => {
+                if !self.platform_observed && !self.booting {
+                    self.ui.know_usb(snapshot.usb);
+                }
                 self.platform_observed = true;
                 self.platform_refresh_pending = false;
                 let health = p.snapshot.health;
