@@ -120,6 +120,27 @@ impl AppStore {
     }
 }
 
+/// How a program failed.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Failed {
+    pub name: String,
+    /// It started in place of Reborn, and Reborn took over again.
+    pub replaced: bool,
+    /// It ran, but never said that it was ready.
+    pub silent: bool,
+}
+
+impl Failed {
+    pub fn words(&self) -> String {
+        let name = &self.name;
+        match (self.replaced, self.silent) {
+            (true, true) => format!("{name} didn't say it was ready, so Reborn took over."),
+            (true, false) => format!("{name} kept stopping, so Reborn took over."),
+            _ => format!("{name} stopped by itself the last time."),
+        }
+    }
+}
+
 /// What `y2-platform app list` tells.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Apps {
@@ -128,8 +149,8 @@ pub struct Apps {
     pub rejected: Vec<(String, String)>,
     /// The home that starts with the player, when it is not Reborn.
     pub other_home: Option<String>,
-    /// The name of the last program that ended by itself with an error.
-    pub failed: Option<String>,
+    /// The last program that ended by itself with an error.
+    pub failed: Option<Failed>,
 }
 
 impl Apps {

@@ -33,7 +33,7 @@ use std::{
 
 const LIMIT: u64 = 1024 * 1024;
 const PROGRAM: &str = "/usr/sbin/y2-platform";
-use reborn_core::apps::{App, AppRequest, Apps, Permission};
+use reborn_core::apps::{App, AppRequest, Apps, Failed, Permission};
 use y2p_contract::lenient;
 use y2p_contract::programs::{Place, Programs, Role};
 use y2p_contract::radio::FirmwareStatus;
@@ -373,7 +373,11 @@ fn apps_of(list: Programs) -> Apps {
             })
             .collect(),
         other_home: list.home.filter(|home| Some(home) != own.as_ref()),
-        failed: list.last_failure.map(|f| f.name),
+        failed: list.last_failure.map(|f| Failed {
+            silent: f.reason == "no_first_frame",
+            replaced: f.home_replaced,
+            name: f.name,
+        }),
     }
 }
 
@@ -1759,7 +1763,9 @@ mod tests {
              "from": "/media/sd/Apps/maps", "installed": "1"},
             {"id": "maps", "name": "Maps", "version": "2", "role": "app", "place": "internal",
              "from": "/media/internal/music/Apps/maps", "installed": "1"}],
-            "rejected": [{"from": "/media/sd/Apps/x", "reason": "manifest_invalid"}]});
+            "rejected": [{"from": "/media/sd/Apps/x", "reason": "manifest_invalid"}],
+            "last_failure": {"schema": 1, "id": "shell", "name": "Shell", "status": null,
+             "reason": "no_first_frame", "home_replaced": true}});
         let apps = apps_of(Programs::deserialize(&list).unwrap());
         let ids: Vec<_> = apps
             .apps
@@ -1770,6 +1776,9 @@ mod tests {
         assert!(apps.apps[0].home && apps.apps[1].removable);
         assert_eq!(apps.other_home.as_deref(), Some("shell"));
         assert_eq!(apps.rejected, [("x".to_owned(), "Damaged".to_owned())]);
+        // Given up as a home, it is still in the list (Y2Linux #207).
+        let why = apps.failed.unwrap().words();
+        assert_eq!(why, "Shell didn't say it was ready, so Reborn took over.");
     }
 
     #[test]

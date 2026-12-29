@@ -124,10 +124,7 @@ fn list(ui: &Ui, m: &AppModel) -> Page {
         row
     }));
     let mut page = Page::rows(rows);
-    page.status = apps
-        .failed
-        .as_ref()
-        .map(|name| format!("{name} stopped by itself the last time."));
+    page.status = apps.failed.as_ref().map(|failed| failed.words());
     page
 }
 
