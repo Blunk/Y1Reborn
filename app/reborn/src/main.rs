@@ -322,8 +322,9 @@ struct Runtime {
     asked_reports: bool,
     /// Remaining frames of the first-frame fade from the boot mark into the UI.
     boot_fade: u8,
-    /// This is the player's start, not the way back from an app.
-    booting: bool,
+    /// Reborn is back from an app (not the player's start): until then a cable that shows up was
+    /// there before.
+    cable_known_until: Option<Instant>,
     thumbs: Option<artwork::Worker>,
     playback: playback::Playback,
     log: Observer,

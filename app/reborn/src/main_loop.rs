@@ -4,6 +4,9 @@ mod render;
 mod track_art;
 use std::ops::ControlFlow;
 
+/// After a start the platform tells of a cable that was plugged in all along within this.
+const CABLE_SETTLES: Duration = Duration::from_secs(10);
+
 fn chapter_reader(headless: bool) -> Option<books::ChapterReader> {
     if headless {
         None
@@ -310,7 +313,7 @@ pub(crate) fn run() -> Result<(), String> {
         } else {
             0
         },
-        booting,
+        cable_known_until: (!booting).then(|| Instant::now() + CABLE_SETTLES),
         thumbs: if headless {
             None
         } else {
