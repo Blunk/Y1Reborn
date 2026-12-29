@@ -18,7 +18,8 @@ import app_submission as submission  # noqa: E402
 import signing  # noqa: E402
 from app_source import Problem  # noqa: E402
 
-METRONOME = ROOT / "community-apps/metronome"
+METRONOME = source.SDK / "metronome"
+LISTED = {"author": "Ann", "submitter": "ann", "license": "MIT", "repository": "", "commit": ""}
 FORM = """### Repository
 
 {repository}
@@ -129,6 +130,7 @@ int main(void) {
     def test_publish_withdraw_and_return(self):
         with tempfile.TemporaryDirectory() as folder, OwnStore(Path(folder)) as work:
             shutil.copytree(METRONOME, work / "apps/metronome")
+            (work / "apps/metronome/listing.json").write_text(json.dumps(LISTED))
             self.assertIn("revision 1", store.publish()[0])
             self.assertEqual(store.publish(), [], "nothing changed")
             app = store.verify()["apps"][0]
@@ -151,7 +153,6 @@ int main(void) {
         with tempfile.TemporaryDirectory() as folder, OwnStore(Path(folder)) as work:
             repository = work / "chess"
             shutil.copytree(METRONOME, repository / "app")
-            (repository / "app/listing.json").unlink()
             (repository / "app/Makefile").write_text("all:\n\ttouch /tmp/never\n")
             commit = commit_all(repository)
             with mock.patch.object(submission, "REPOSITORY", submission.re.compile(".*")):
