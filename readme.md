@@ -1,7 +1,7 @@
 # Y2Reborn
 
 **The music player for the Innioasis Y2 running [Y2Linux](https://github.com/SchulzCode/Y2Linux).** Made for the
-click wheel: smooth at 60 frames per second, quick with large libraries, and it looks the way you want with seventeen
+click wheel: smooth at 60 frames per second, quick with large libraries, and it looks the way you want with twenty-two
 skins. Written in Rust, it decodes with FFmpeg, draws with OpenGL ES on the Y2's GPU and keeps its library in SQLite.
 
 <p align="center">
@@ -59,9 +59,10 @@ skins. Written in Rust, it decodes with FFmpeg, draws with OpenGL ES on the Y2's
 - Cover Flow on or off, how albums are sorted, lists that wrap around, a wheel click, haptic ticks, and Buttons:
   give any button, hold or turn of the wheel any command, in the menus, on Now Playing and with the screen off,
   saved as layouts with Reborn Default always there to go back to.
-- **Apps** *(new after Beta 9.3.73)*: Reborn is one program of Y2Linux. Copy another one's folder into `Apps` on Internal
-  Storage or the SD card, then install and open it in **Home > Apps**; music stops while it is open
-  ([guide](https://github.com/SchulzCode/Y2Linux/blob/main/docs/APPS.md)).
+- **Apps**: other programs beside Reborn. Hold **Back** on Home or in an app for all of them in two rows; **Get Apps** is the
+  [app store](https://schulzcode.github.io/Y2Reborn/apps/), new and still empty. An app gets only what it asked for, and
+  music stops while one is open ([guide](https://github.com/SchulzCode/Y2Linux/blob/main/docs/APPS.md)).
+  **[Make one and submit it](https://schulzcode.github.io/Y2Reborn/apps/submit.html)**.
 - A status bar with the clock, Wi-Fi, Bluetooth, a computer connection and the battery, and short messages when
   something happens.
 
@@ -81,8 +82,8 @@ skins. Written in Rust, it decodes with FFmpeg, draws with OpenGL ES on the Y2's
 </p>
 
 <p align="center">
-  <img src="docs/images/reborn-skins.png" alt="Now Playing in eight of the nineteen skins" width="100%">
-  <br><em>Now Playing in eight of the nineteen skins</em>
+  <img src="docs/images/reborn-skins.png" alt="Now Playing in eight of the twenty-two skins" width="100%">
+  <br><em>Now Playing in eight of the twenty-two skins</em>
 </p>
 
 *The pictures come from Reborn's own drawing code with sample music (`reborn-preview`, 1.0 Beta 9.2.13).*
@@ -115,7 +116,8 @@ Want to help? Read **[how to contribute](CONTRIBUTING.md)** first: until 1.0 fix
 there, each agreed in an issue before the pull request.
 
 Want to build something of your own instead, such as a game, a reader or a different start screen? It doesn't go into
-Reborn: [write a program for Y2Linux](https://github.com/SchulzCode/Y2Linux/blob/main/docs/developer/PROGRAMS.md), which owners install beside it.
+Reborn: [make an app](https://github.com/SchulzCode/Y2Linux/blob/main/docs/developer/APP-GUIDE.md) and
+[submit it to the app store](https://schulzcode.github.io/Y2Reborn/apps/submit.html).
 
 Use Rust **1.99.0**; `rust-toolchain.toml` pins it together with the `armv7-unknown-linux-gnueabihf` target. All
 crates are vendored in `vendor/`, so builds work offline. Host builds link the system's development libraries through
@@ -145,7 +147,7 @@ display, audio and power behaviour need the device.
 | --- | --- |
 | `app/reborn` | The player binary, `rebornctl`, `reborn-bench` and `reborn-preview` |
 | `crates/` | `reborn-core` (state), `reborn-ui`, `reborn-graphics`, `reborn-audio`, `reborn-media` (FFmpeg membrane), `reborn-library` (SQLite), `reborn-platform` (Y2Linux API), `reborn-control`, `reborn-observability` |
-| `skins/` | The seventeen shipped skins |
+| `skins/` | The twenty-two shipped skins |
 | `assets/` | Fonts, UI art and media test fixtures |
 | `tools/` | Cross build, previews, asset generation, qualification helpers |
 | `vendor/` | Vendored, checksummed crate sources |

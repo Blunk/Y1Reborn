@@ -2,9 +2,9 @@
 
 People find apps under **Home → Apps → Get Apps** on the player and on the
 [website](https://schulzcode.github.io/Y2Reborn/apps/), and share their own with
-[Submit an app](https://github.com/SchulzCode/Y2Reborn/issues/new?template=11-app.yml). It works like the
+[Submit an app](https://schulzcode.github.io/Y2Reborn/apps/submit.html), where every step is explained. It works like the
 [skin store](SKIN-STORE.md): everything lies in this repository and on its GitHub Pages, with no server and no secret on
-GitHub. How to make an app: [the guide](https://github.com/SchulzCode/Y2Linux/blob/main/docs/developer/APP-GUIDE.md).
+GitHub. The store opened empty with Beta 9.3.80. How to make an app: [the guide](https://github.com/SchulzCode/Y2Linux/blob/main/docs/developer/APP-GUIDE.md).
 
 A skin is data. **An app is a program**, so three things are different: it runs locked in, only its source is accepted, and
 a person reads that source.
@@ -24,7 +24,7 @@ a person reads that source.
 
 ## From a maker to a player
 
-1. **The form.** Repository, commit or tag, folder, licence, and what the app does.
+1. **The [form](https://github.com/SchulzCode/Y2Reborn/issues/new?template=11-app.yml).** Repository, commit or tag, folder, licence, and what the app does.
 2. **[`app.yml`](../.github/workflows/app.yml)** fetches the source, builds it and runs it in the simulator, then opens a pull
    request with the source in `community-apps/<id>/` and the pictures, or answers in the issue what to fix. After a fix the
    maker edits the issue or writes `/check`.
